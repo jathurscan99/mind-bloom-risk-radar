@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -147,7 +146,6 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
-          {/* Privacy Protection */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
@@ -176,7 +174,6 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
-          {/* Community Insights */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
