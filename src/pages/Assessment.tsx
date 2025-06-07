@@ -8,6 +8,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Brain, ArrowLeft, CheckCircle } from 'lucide-react';
+import type { Database } from '@/integrations/supabase/types';
+
+type GenderType = Database['public']['Enums']['gender_type'];
+type OccupationType = Database['public']['Enums']['occupation_type'];
+type YesNoMaybeType = Database['public']['Enums']['yes_no_maybe_type'];
+type DaysIndoorsType = Database['public']['Enums']['days_indoors_type'];
+type MoodLevelType = Database['public']['Enums']['mood_level_type'];
+type RiskCategoryType = Database['public']['Enums']['risk_category_type'];
 
 const Assessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -15,7 +23,23 @@ const Assessment = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    gender: GenderType | '';
+    occupation: OccupationType | '';
+    self_employed: YesNoMaybeType | '';
+    days_indoors: DaysIndoorsType | '';
+    growing_stress: YesNoMaybeType | '';
+    changes_habits: YesNoMaybeType | '';
+    mental_health_history: YesNoMaybeType | '';
+    mood_swings: MoodLevelType | '';
+    coping_struggles: YesNoMaybeType | '';
+    work_interest: YesNoMaybeType | '';
+    social_weakness: YesNoMaybeType | '';
+    mental_health_interview: YesNoMaybeType | '';
+    care_options: YesNoMaybeType | '';
+    family_history: YesNoMaybeType | '';
+    treatment: YesNoMaybeType | '';
+  }>({
     gender: '',
     occupation: '',
     self_employed: '',
@@ -35,7 +59,7 @@ const Assessment = () => {
 
   const totalSteps = 5;
 
-  const updateFormData = (field: string, value: string) => {
+  const updateFormData = (field: keyof typeof formData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -66,12 +90,29 @@ const Assessment = () => {
       const riskScore = calculateRiskScore();
       const riskCategory = categorizeRisk(riskScore);
 
-      const { error } = await supabase.from('assessments').insert({
+      // Prepare data for insertion with proper types
+      const assessmentData = {
         user_id: user.id,
-        ...formData,
+        gender: formData.gender as GenderType,
+        occupation: formData.occupation as OccupationType,
+        self_employed: formData.self_employed as YesNoMaybeType,
+        days_indoors: formData.days_indoors as DaysIndoorsType,
+        growing_stress: formData.growing_stress as YesNoMaybeType,
+        changes_habits: formData.changes_habits as YesNoMaybeType,
+        mental_health_history: formData.mental_health_history as YesNoMaybeType,
+        mood_swings: formData.mood_swings as MoodLevelType,
+        coping_struggles: formData.coping_struggles as YesNoMaybeType,
+        work_interest: formData.work_interest as YesNoMaybeType,
+        social_weakness: formData.social_weakness as YesNoMaybeType,
+        mental_health_interview: formData.mental_health_interview as YesNoMaybeType,
+        care_options: formData.care_options as YesNoMaybeType,
+        family_history: formData.family_history as YesNoMaybeType,
+        treatment: formData.treatment as YesNoMaybeType,
         predicted_risk_category: riskCategory,
         risk_probabilities: { score: riskScore }
-      });
+      };
+
+      const { error } = await supabase.from('assessments').insert(assessmentData);
 
       if (error) throw error;
 
@@ -109,7 +150,7 @@ const Assessment = () => {
     return score;
   };
 
-  const categorizeRisk = (score: number) => {
+  const categorizeRisk = (score: number): RiskCategoryType => {
     if (score <= 3) return 'Low Risk';
     if (score <= 6) return 'Moderate Risk';
     if (score <= 9) return 'High Risk';
@@ -149,8 +190,7 @@ const Assessment = () => {
                 <SelectContent>
                   <SelectItem value="Male">Male</SelectItem>
                   <SelectItem value="Female">Female</SelectItem>
-                  <SelectItem value="Non-binary">Non-binary</SelectItem>
-                  <SelectItem value="Prefer not to say">Prefer not to say</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -163,10 +203,12 @@ const Assessment = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Student">Student</SelectItem>
-                  <SelectItem value="Employed">Employed</SelectItem>
-                  <SelectItem value="Unemployed">Unemployed</SelectItem>
-                  <SelectItem value="Self-employed">Self-employed</SelectItem>
-                  <SelectItem value="Retired">Retired</SelectItem>
+                  <SelectItem value="Corporate">Corporate</SelectItem>
+                  <SelectItem value="Housewife">Housewife</SelectItem>
+                  <SelectItem value="Healthcare">Healthcare</SelectItem>
+                  <SelectItem value="Technology">Technology</SelectItem>
+                  <SelectItem value="Education">Education</SelectItem>
+                  <SelectItem value="Others">Others</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -180,6 +222,7 @@ const Assessment = () => {
                 <SelectContent>
                   <SelectItem value="Yes">Yes</SelectItem>
                   <SelectItem value="No">No</SelectItem>
+                  <SelectItem value="Maybe">Maybe</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -198,10 +241,11 @@ const Assessment = () => {
                   <SelectValue placeholder="Select option" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1-2 days">1-2 days</SelectItem>
-                  <SelectItem value="3-4 days">3-4 days</SelectItem>
-                  <SelectItem value="5-6 days">5-6 days</SelectItem>
-                  <SelectItem value="7+ days">7+ days</SelectItem>
+                  <SelectItem value="Go out Every day">Go out Every day</SelectItem>
+                  <SelectItem value="1-14 days">1-14 days</SelectItem>
+                  <SelectItem value="15-30 days">15-30 days</SelectItem>
+                  <SelectItem value="31-60 days">31-60 days</SelectItem>
+                  <SelectItem value="More than 2 months">More than 2 months</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -348,7 +392,7 @@ const Assessment = () => {
                 <SelectContent>
                   <SelectItem value="Yes">Yes</SelectItem>
                   <SelectItem value="No">No</SelectItem>
-                  <SelectItem value="Not sure">Not sure</SelectItem>
+                  <SelectItem value="Maybe">Maybe</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -362,7 +406,7 @@ const Assessment = () => {
                 <SelectContent>
                   <SelectItem value="Yes">Yes</SelectItem>
                   <SelectItem value="No">No</SelectItem>
-                  <SelectItem value="Not sure">Not sure</SelectItem>
+                  <SelectItem value="Maybe">Maybe</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -376,7 +420,7 @@ const Assessment = () => {
                 <SelectContent>
                   <SelectItem value="Yes">Yes</SelectItem>
                   <SelectItem value="No">No</SelectItem>
-                  <SelectItem value="Currently seeking">Currently seeking</SelectItem>
+                  <SelectItem value="Maybe">Maybe</SelectItem>
                 </SelectContent>
               </Select>
             </div>
