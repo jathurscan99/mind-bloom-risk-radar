@@ -1,8 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Brain, Calendar, TrendingUp, Users, LogOut, AlertTriangle } from 'lucide-react';
@@ -36,7 +36,7 @@ const Dashboard = () => {
         .from('profiles')
         .select('*')
         .eq('id', user.id)
-        .maybeSingle(); // Use maybeSingle instead of single
+        .maybeSingle();
       
       if (profileError) {
         console.error('Profile fetch error:', profileError);
@@ -45,20 +45,21 @@ const Dashboard = () => {
         setProfile(profileData);
       }
 
-      // Get latest assessment - use maybeSingle to handle no results
+      // Get latest assessment
       const { data: assessmentData, error: assessmentError } = await supabase
         .from('assessments')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .limit(1);
       
       if (assessmentError) {
         console.error('Assessment fetch error:', assessmentError);
       } else {
         console.log('Latest assessment:', assessmentData);
-        setLastAssessment(assessmentData);
+        if (assessmentData && assessmentData.length > 0) {
+          setLastAssessment(assessmentData[0]);
+        }
       }
 
       // Get assessment history
@@ -103,6 +104,16 @@ const Dashboard = () => {
       case 'Low Risk': return 'text-yellow-600';
       case 'Minimal Risk': return 'text-green-600';
       default: return 'text-gray-600';
+    }
+  };
+
+  const getRiskBadgeColor = (category: string) => {
+    switch (category) {
+      case 'High Risk': return 'bg-red-100 text-red-800';
+      case 'Moderate Risk': return 'bg-orange-100 text-orange-800';
+      case 'Low Risk': return 'bg-yellow-100 text-yellow-800';
+      case 'Minimal Risk': return 'bg-green-100 text-green-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
@@ -158,18 +169,22 @@ const Dashboard = () => {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-medium">Risk Level:</span>
-                    <span className={`text-sm font-semibold ${getRiskColor(lastAssessment.predicted_risk_category)}`}>
-                      {lastAssessment.predicted_risk_category || 'Not Available'}
+                    <span className={`text-sm font-semibold px-2.5 py-0.5 rounded-full ${getRiskBadgeColor(lastAssessment.predicted_risk_category || 'Unknown')}`}>
+                      {lastAssessment.predicted_risk_category || 'Processing...'}
                     </span>
                   </div>
-                  {lastAssessment.risk_probabilities && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium">Risk Score:</span>
-                      <span className="text-sm text-gray-600">
-                        {lastAssessment.risk_probabilities.score || 'N/A'}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium">Gender:</span>
+                    <span className="text-sm text-gray-600 capitalize">
+                      {lastAssessment.gender || 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-medium">Occupation:</span>
+                    <span className="text-sm text-gray-600 capitalize">
+                      {lastAssessment.occupation || 'N/A'}
+                    </span>
+                  </div>
                   <Button onClick={startAssessment} className="w-full mt-4">
                     Take New Assessment
                   </Button>
@@ -186,6 +201,7 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
+          {/* Privacy Protection */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
@@ -214,6 +230,7 @@ const Dashboard = () => {
             </CardContent>
           </Card>
 
+          {/* Community Insights */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
@@ -229,56 +246,74 @@ const Dashboard = () => {
                   </p>
                   <p className="text-sm text-gray-600">Your Community</p>
                 </div>
-                <Button variant="outline" className="w-full" onClick={() => navigate('/community')}>
-                  View Community Stats
-                </Button>
+                <div className="text-center">
+                  <p className="text-sm text-gray-600">Total Assessments</p>
+                  <p className="text-lg font-semibold text-gray-900">
+                    {assessmentHistory.length}
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
+        </div>
 
-          {/* Assessment History */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
-                Recent History
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {assessmentHistory.length > 0 ? (
-                <div className="space-y-3">
-                  {assessmentHistory.slice(0, 3).map((assessment, index) => (
-                    <div key={assessment.id} className="flex justify-between items-center py-2 border-b last:border-b-0">
-                      <div className="flex flex-col">
-                        <span className="text-xs text-gray-500">
-                          {new Date(assessment.created_at).toLocaleDateString()}
-                        </span>
-                        <span className={`text-sm font-medium ${getRiskColor(assessment.predicted_risk_category)}`}>
-                          {assessment.predicted_risk_category || 'N/A'}
+        {/* Assessment History */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
+              Recent Assessment History
+            </CardTitle>
+            <CardDescription>
+              Your recent mental health assessments
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {assessmentHistory.length > 0 ? (
+              <div className="space-y-3">
+                {assessmentHistory.slice(0, 3).map((assessment, index) => (
+                  <div key={assessment.id} className="flex justify-between items-center py-3 border-b last:border-b-0">
+                    <div className="flex flex-col">
+                      <div className="flex items-center mb-1">
+                        <Calendar className="h-4 w-4 mr-2 text-gray-400" />
+                        <span className="text-sm text-gray-500">
+                          {new Date(assessment.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
                         </span>
                       </div>
-                      {assessment.risk_probabilities && (
-                        <span className="text-xs text-gray-600">
-                          Score: {assessment.risk_probabilities.score || 'N/A'}
-                        </span>
-                      )}
+                      <span className={`text-sm font-medium px-2.5 py-0.5 rounded-full ${getRiskBadgeColor(assessment.predicted_risk_category || 'Unknown')} inline-block w-fit`}>
+                        {assessment.predicted_risk_category || 'Processing...'}
+                      </span>
                     </div>
-                  ))}
-                  <Button variant="outline" size="sm" onClick={() => navigate('/history')} className="w-full mt-3">
-                    View All History
-                  </Button>
-                </div>
-              ) : (
-                <div className="text-center py-4">
-                  <p className="text-sm text-gray-600 mb-3">No assessment history yet</p>
-                  <Button variant="outline" size="sm" onClick={startAssessment} className="w-full">
-                    Take Assessment
-                  </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                    <div className="text-right">
+                      <div className="text-sm text-gray-600 capitalize">
+                        {assessment.occupation || 'N/A'}
+                      </div>
+                      <div className="text-xs text-gray-500 capitalize">
+                        {assessment.gender || 'N/A'}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <Button variant="outline" size="sm" onClick={() => navigate('/history')} className="w-full mt-3">
+                  View All History
+                </Button>
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No assessment history yet</h3>
+                <p className="text-gray-600 mb-4">Take your first mental health assessment to start tracking your progress.</p>
+                <Button onClick={startAssessment}>
+                  Take First Assessment
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Quick Actions */}
         <Card>
