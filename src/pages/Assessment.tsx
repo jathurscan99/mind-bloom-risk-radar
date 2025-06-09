@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -75,22 +74,51 @@ const Assessment = () => {
         return;
       }
       
+      console.log('User found:', user.id);
       setUser(user);
       
       // Get user profile for gender and occupation
-      const { data: profileData } = await supabase
+      const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
         .single();
       
-      setProfile(profileData);
+      if (profileError) {
+        console.error('Profile fetch error:', profileError);
+        // Create a basic profile if none exists
+        const { data: newProfile, error: createError } = await supabase
+          .from('profiles')
+          .insert({
+            id: user.id,
+            email: user.email || '',
+            gender: 'Male',
+            occupation: 'Student'
+          })
+          .select()
+          .single();
+          
+        if (createError) {
+          console.error('Profile creation error:', createError);
+        } else {
+          setProfile(newProfile);
+        }
+      } else {
+        console.log('Profile found:', profileData);
+        setProfile(profileData);
+      }
     } catch (error) {
       console.error('Error fetching user data:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load user data. Please try refreshing the page.",
+        variant: "destructive",
+      });
     }
   };
 
   const updateFormData = (field: keyof AssessmentData, value: any) => {
+    console.log(`Updating ${field} to:`, value);
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -156,24 +184,43 @@ const Assessment = () => {
   };
 
   const submitAssessment = async () => {
-    if (!user || !profile) {
+    console.log('Starting assessment submission...');
+    console.log('User:', user);
+    console.log('Profile:', profile);
+    console.log('Form data:', formData);
+    
+    if (!user) {
       toast({
         title: "Error",
-        description: "User information not found. Please try logging in again.",
+        description: "Please log in to submit your assessment.",
         variant: "destructive",
       });
+      navigate('/login');
       return;
     }
+
+    // Use default values if profile is missing
+    const defaultProfile = {
+      gender: 'Male' as Database['public']['Enums']['gender_type'],
+      occupation: 'Student' as Database['public']['Enums']['occupation_type']
+    };
+
+    const profileToUse = profile || defaultProfile;
+    
+    console.log('Using profile:', profileToUse);
 
     setLoading(true);
     try {
       const riskScore = calculateRiskScore(formData);
       const riskCategory = getRiskCategory(riskScore);
       
+      console.log('Risk score:', riskScore);
+      console.log('Risk category:', riskCategory);
+      
       const assessmentData = {
         user_id: user.id,
-        gender: profile.gender as Database['public']['Enums']['gender_type'],
-        occupation: profile.occupation as Database['public']['Enums']['occupation_type'],
+        gender: profileToUse.gender,
+        occupation: profileToUse.occupation,
         days_indoors: formData.days_indoors,
         self_employed: formData.self_employed,
         growing_stress: formData.growing_stress,
@@ -191,11 +238,18 @@ const Assessment = () => {
         risk_probabilities: { score: riskScore }
       };
 
+      console.log('Assessment data to insert:', assessmentData);
+
       const { error } = await supabase
         .from('assessments')
         .insert(assessmentData);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase insert error:', error);
+        throw error;
+      }
+
+      console.log('Assessment inserted successfully');
 
       toast({
         title: "Assessment Complete!",
@@ -204,9 +258,10 @@ const Assessment = () => {
 
       navigate('/dashboard');
     } catch (error: any) {
+      console.error('Assessment submission error:', error);
       toast({
         title: "Assessment failed",
-        description: error.message,
+        description: error.message || "An unexpected error occurred. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -224,7 +279,7 @@ const Assessment = () => {
               
               <div className="space-y-3">
                 <Label>How often do you go outside?</Label>
-                <Select onValueChange={(value) => updateFormData('days_indoors', value as Database['public']['Enums']['days_indoors_type'])}>
+                <Select value={formData.days_indoors} onValueChange={(value) => updateFormData('days_indoors', value as Database['public']['Enums']['days_indoors_type'])}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select frequency" />
                   </SelectTrigger>
