@@ -11,6 +11,7 @@ const Dashboard = () => {
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [lastAssessment, setLastAssessment] = useState<any>(null);
+  const [assessmentHistory, setAssessmentHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -27,29 +28,60 @@ const Dashboard = () => {
         return;
       }
       
+      console.log('User found:', user.id);
       setUser(user);
       
       // Get user profile
-      const { data: profileData } = await supabase
+      const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
-        .single();
+        .maybeSingle(); // Use maybeSingle instead of single
       
-      setProfile(profileData);
+      if (profileError) {
+        console.error('Profile fetch error:', profileError);
+      } else {
+        console.log('Profile found:', profileData);
+        setProfile(profileData);
+      }
 
-      // Get latest assessment
-      const { data: assessmentData } = await supabase
+      // Get latest assessment - use maybeSingle to handle no results
+      const { data: assessmentData, error: assessmentError } = await supabase
         .from('assessments')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
       
-      setLastAssessment(assessmentData);
+      if (assessmentError) {
+        console.error('Assessment fetch error:', assessmentError);
+      } else {
+        console.log('Latest assessment:', assessmentData);
+        setLastAssessment(assessmentData);
+      }
+
+      // Get assessment history
+      const { data: historyData, error: historyError } = await supabase
+        .from('assessments')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(5);
+      
+      if (historyError) {
+        console.error('History fetch error:', historyError);
+      } else {
+        console.log('Assessment history:', historyData);
+        setAssessmentHistory(historyData || []);
+      }
     } catch (error) {
       console.error('Error fetching user data:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load dashboard data. Please try refreshing the page.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -127,9 +159,17 @@ const Dashboard = () => {
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-medium">Risk Level:</span>
                     <span className={`text-sm font-semibold ${getRiskColor(lastAssessment.predicted_risk_category)}`}>
-                      {lastAssessment.predicted_risk_category}
+                      {lastAssessment.predicted_risk_category || 'Not Available'}
                     </span>
                   </div>
+                  {lastAssessment.risk_probabilities && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium">Risk Score:</span>
+                      <span className="text-sm text-gray-600">
+                        {lastAssessment.risk_probabilities.score || 'N/A'}
+                      </span>
+                    </div>
+                  )}
                   <Button onClick={startAssessment} className="w-full mt-4">
                     Take New Assessment
                   </Button>
@@ -193,6 +233,49 @@ const Dashboard = () => {
                   View Community Stats
                 </Button>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Assessment History */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
+                Recent History
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {assessmentHistory.length > 0 ? (
+                <div className="space-y-3">
+                  {assessmentHistory.slice(0, 3).map((assessment, index) => (
+                    <div key={assessment.id} className="flex justify-between items-center py-2 border-b last:border-b-0">
+                      <div className="flex flex-col">
+                        <span className="text-xs text-gray-500">
+                          {new Date(assessment.created_at).toLocaleDateString()}
+                        </span>
+                        <span className={`text-sm font-medium ${getRiskColor(assessment.predicted_risk_category)}`}>
+                          {assessment.predicted_risk_category || 'N/A'}
+                        </span>
+                      </div>
+                      {assessment.risk_probabilities && (
+                        <span className="text-xs text-gray-600">
+                          Score: {assessment.risk_probabilities.score || 'N/A'}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                  <Button variant="outline" size="sm" onClick={() => navigate('/history')} className="w-full mt-3">
+                    View All History
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center py-4">
+                  <p className="text-sm text-gray-600 mb-3">No assessment history yet</p>
+                  <Button variant="outline" size="sm" onClick={startAssessment} className="w-full">
+                    Take Assessment
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
