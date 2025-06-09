@@ -30,18 +30,10 @@ const History = () => {
       console.log('User found for history:', user.id);
       setUser(user);
       
-      // Try to get assessments directly without any joins to avoid RLS issues
+      // Fetch assessments directly without any joins to avoid RLS issues
       const { data: assessmentData, error } = await supabase
         .from('assessments')
-        .select(`
-          id,
-          created_at,
-          predicted_risk_category,
-          risk_probabilities,
-          gender,
-          occupation,
-          user_id
-        `)
+        .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
       
@@ -181,7 +173,7 @@ const History = () => {
                 <AlertTriangle className="h-12 w-12 text-yellow-500 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No assessments found</h3>
                 <p className="text-gray-600 mb-4">
-                  It looks like there might be a database configuration issue, or you haven't completed any assessments yet.
+                  You haven't completed any assessments yet or there was an issue loading your data.
                 </p>
                 <div className="space-y-2">
                   <Button onClick={() => navigate('/assessment')}>
