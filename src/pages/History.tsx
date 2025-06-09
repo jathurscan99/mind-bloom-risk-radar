@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Brain, ArrowLeft, Calendar, TrendingUp } from 'lucide-react';
+import { Brain, ArrowLeft, Calendar, TrendingUp, AlertTriangle } from 'lucide-react';
 
 const History = () => {
   const [user, setUser] = useState<any>(null);
@@ -27,54 +27,69 @@ const History = () => {
         return;
       }
       
+      console.log('User found for history:', user.id);
       setUser(user);
       
+      // Try to get assessments directly without any joins to avoid RLS issues
       const { data: assessmentData, error } = await supabase
         .from('assessments')
-        .select('*')
+        .select(`
+          id,
+          created_at,
+          predicted_risk_category,
+          risk_probabilities,
+          gender,
+          occupation,
+          user_id
+        `)
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
       
       if (error) {
         console.error('Assessment history error:', error);
         toast({
-          title: "Error",
-          description: "Failed to load assessment history.",
+          title: "Database Error",
+          description: `Failed to load assessment history: ${error.message}`,
           variant: "destructive",
         });
+        setAssessments([]);
       } else {
+        console.log('Assessment data loaded:', assessmentData);
         setAssessments(assessmentData || []);
       }
     } catch (error) {
       console.error('Error fetching assessment history:', error);
       toast({
         title: "Error",
-        description: "Failed to load assessment history.",
+        description: "Failed to load assessment history. Please try refreshing the page.",
         variant: "destructive",
       });
+      setAssessments([]);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const getRiskColor = (category: string) => {
-    switch (category) {
-      case 'High Risk': return 'text-red-600';
-      case 'Moderate Risk': return 'text-orange-600';
-      case 'Low Risk': return 'text-yellow-600';
-      case 'Minimal Risk': return 'text-green-600';
-      default: return 'text-gray-600';
     }
   };
 
   const getRiskBadgeColor = (category: string) => {
     switch (category) {
       case 'High Risk': return 'bg-red-100 text-red-800';
+      case 'Severe Risk': return 'bg-red-200 text-red-900';
       case 'Moderate Risk': return 'bg-orange-100 text-orange-800';
       case 'Low Risk': return 'bg-yellow-100 text-yellow-800';
       case 'Minimal Risk': return 'bg-green-100 text-green-800';
       default: return 'bg-gray-100 text-gray-800';
     }
+  };
+
+  const formatRiskScore = (riskProbs: any) => {
+    if (!riskProbs) return 'N/A';
+    if (typeof riskProbs === 'object' && riskProbs.score) {
+      return riskProbs.score.toString();
+    }
+    if (typeof riskProbs === 'number') {
+      return riskProbs.toString();
+    }
+    return 'N/A';
   };
 
   if (loading) {
@@ -143,11 +158,13 @@ const History = () => {
                       </TableCell>
                       <TableCell>
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRiskBadgeColor(assessment.predicted_risk_category)}`}>
-                          {assessment.predicted_risk_category || 'Not Available'}
+                          {assessment.predicted_risk_category || 'Processing...'}
                         </span>
                       </TableCell>
                       <TableCell>
-                        {assessment.risk_probabilities?.score || 'N/A'}
+                        <span className="font-medium">
+                          {formatRiskScore(assessment.risk_probabilities)}
+                        </span>
                       </TableCell>
                       <TableCell className="capitalize">
                         {assessment.gender || 'N/A'}
@@ -161,12 +178,21 @@ const History = () => {
               </Table>
             ) : (
               <div className="text-center py-8">
-                <Brain className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No assessments yet</h3>
-                <p className="text-gray-600 mb-4">Take your first mental health assessment to start tracking your progress.</p>
-                <Button onClick={() => navigate('/assessment')}>
-                  Take First Assessment
-                </Button>
+                <AlertTriangle className="h-12 w-12 text-yellow-500 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No assessments found</h3>
+                <p className="text-gray-600 mb-4">
+                  It looks like there might be a database configuration issue, or you haven't completed any assessments yet.
+                </p>
+                <div className="space-y-2">
+                  <Button onClick={() => navigate('/assessment')}>
+                    Take New Assessment
+                  </Button>
+                  <div>
+                    <Button variant="outline" onClick={() => window.location.reload()}>
+                      Refresh Page
+                    </Button>
+                  </div>
+                </div>
               </div>
             )}
           </CardContent>
