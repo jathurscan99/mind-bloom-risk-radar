@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -27,24 +28,11 @@ const Dashboard = () => {
         navigate('/login');
         return;
       }
-      
       console.log('User found:', user.id);
-      setUser(user);
-      
-      // Get user profile
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .maybeSingle();
-      
-      if (profileError) {
-        console.error('Profile fetch error:', profileError);
-      } else {
-        console.log('Profile found:', profileData);
-        setProfile(profileData);
-      }
 
+      setUser(user);
+
+      // --- Logging begin ---
       // Get latest assessment
       const { data: assessmentData, error: assessmentError } = await supabase
         .from('assessments')
@@ -52,13 +40,15 @@ const Dashboard = () => {
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(1);
-      
+
       if (assessmentError) {
         console.error('Assessment fetch error:', assessmentError);
       } else {
-        console.log('Latest assessment:', assessmentData);
+        console.log('Latest assessment (raw):', assessmentData);
         if (assessmentData && assessmentData.length > 0) {
           setLastAssessment(assessmentData[0]);
+        } else {
+          console.log('No assessments found for user:', user.id);
         }
       }
 
@@ -69,13 +59,28 @@ const Dashboard = () => {
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(5);
-      
       if (historyError) {
         console.error('History fetch error:', historyError);
       } else {
-        console.log('Assessment history:', historyData);
+        console.log('Assessment history (raw):', historyData);
         setAssessmentHistory(historyData || []);
       }
+      // --- Logging end ---
+
+      // Profile section
+      // (note: profile may still error due to RLS, but that should NOT block assessments)
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (profileError) {
+        console.error('Profile fetch error:', profileError);
+      } else {
+        console.log('Profile found:', profileData);
+        setProfile(profileData);
+      }
+
     } catch (error) {
       console.error('Error fetching user data:', error);
       toast({
@@ -354,3 +359,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
