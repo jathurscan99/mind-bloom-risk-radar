@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ const History = () => {
   const [user, setUser] = useState<any>(null);
   const [assessments, setAssessments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dbError, setDbError] = useState<string | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -29,8 +29,8 @@ const History = () => {
       
       console.log('User found for history:', user.id);
       setUser(user);
-      
-      // Fetch assessments directly without any joins to avoid RLS issues
+      setDbError(null);
+
       const { data: assessmentData, error } = await supabase
         .from('assessments')
         .select('*')
@@ -38,7 +38,9 @@ const History = () => {
         .order('created_at', { ascending: false });
       
       if (error) {
+        // Log the raw error object for diagnosis
         console.error('Assessment history error:', error);
+        setDbError(error.message || JSON.stringify(error));
         toast({
           title: "Database Error",
           description: `Failed to load assessment history: ${error.message}`,
@@ -47,10 +49,13 @@ const History = () => {
         setAssessments([]);
       } else {
         console.log('Assessment data loaded:', assessmentData);
+        setDbError(null);
         setAssessments(assessmentData || []);
       }
-    } catch (error) {
+    } catch (error: any) {
+      // Log any unexpected errors
       console.error('Error fetching assessment history:', error);
+      setDbError(error.message || JSON.stringify(error));
       toast({
         title: "Error",
         description: "Failed to load assessment history. Please try refreshing the page.",
@@ -124,6 +129,12 @@ const History = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {dbError && (
+              <div className="mb-4 p-4 rounded bg-red-100 text-red-900 border border-red-300">
+                <strong>Database Error:</strong>
+                <div className="mt-1 break-words">{dbError}</div>
+              </div>
+            )}
             {assessments.length > 0 ? (
               <Table>
                 <TableHeader>
@@ -172,9 +183,13 @@ const History = () => {
               <div className="text-center py-8">
                 <AlertTriangle className="h-12 w-12 text-yellow-500 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No assessments found</h3>
-                <p className="text-gray-600 mb-4">
-                  You haven't completed any assessments yet or there was an issue loading your data.
-                </p>
+                {dbError ? (
+                  <p className="text-red-700 mb-4">A database error occurred above.</p>
+                ) : (
+                  <p className="text-gray-600 mb-4">
+                    You haven't completed any assessments yet or there was an issue loading your data.
+                  </p>
+                )}
                 <div className="space-y-2">
                   <Button onClick={() => navigate('/assessment')}>
                     Take New Assessment
