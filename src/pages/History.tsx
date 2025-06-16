@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -39,8 +38,8 @@ const History = () => {
       if (error) {
         console.error('Assessment history error:', error);
         toast({
-          title: "Database Error",
-          description: `Failed to load assessment history: ${error.message}`,
+          title: "Error Loading History",
+          description: "Failed to load assessment history. Please try refreshing the page.",
           variant: "destructive",
         });
         setAssessments([]);
@@ -66,7 +65,7 @@ const History = () => {
       case 'High Risk': return 'bg-red-100 text-red-800';
       case 'Severe Risk': return 'bg-red-200 text-red-900';
       case 'Moderate Risk': return 'bg-orange-100 text-orange-800';
-      case 'Low Risk': return 'bg-yellow-100 text-yellow-800';
+      case 'Low Risk':return 'bg-yellow-100 text-yellow-800';
       case 'Minimal Risk': return 'bg-green-100 text-green-800';
       default: return 'bg-gray-100 text-gray-800';
     }

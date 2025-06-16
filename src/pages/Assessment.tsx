@@ -36,23 +36,25 @@ type AssessmentData = {
   treatment: Database['public']['Enums']['yes_no_maybe_type'];
 };
 
+const defaultFormData: AssessmentData = {
+  days_indoors: 'Go out Every day',
+  self_employed: 'No',
+  growing_stress: 'No',
+  mood_swings: 'Low',
+  coping_struggles: 'No',
+  mental_health_history: 'No',
+  family_history: 'No',
+  mental_health_interview: 'No',
+  work_interest: 'Yes',
+  social_weakness: 'No',
+  changes_habits: 'No',
+  care_options: 'Yes',
+  treatment: 'No'
+};
+
 const Assessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<AssessmentData>({
-    days_indoors: 'Go out Every day',
-    self_employed: 'No',
-    growing_stress: 'No',
-    mood_swings: 'Low',
-    coping_struggles: 'No',
-    mental_health_history: 'No',
-    family_history: 'No',
-    mental_health_interview: 'No',
-    work_interest: 'Yes',
-    social_weakness: 'No',
-    changes_habits: 'No',
-    care_options: 'Yes',
-    treatment: 'No'
-  });
+  const [formData, setFormData] = useState<AssessmentData>(defaultFormData);
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -115,6 +117,11 @@ const Assessment = () => {
         variant: "destructive",
       });
     }
+  };
+
+  const resetForm = () => {
+    setFormData(defaultFormData);
+    setCurrentStep(1);
   };
 
   const updateFormData = (field: keyof AssessmentData, value: any) => {
@@ -199,15 +206,13 @@ const Assessment = () => {
       return;
     }
 
-    // Use default values if profile is missing
+    // Use default values since we can't fetch profile due to RLS issues
     const defaultProfile = {
       gender: 'Male' as Database['public']['Enums']['gender_type'],
       occupation: 'Student' as Database['public']['Enums']['occupation_type']
     };
-
-    const profileToUse = profile || defaultProfile;
     
-    console.log('Using profile:', profileToUse);
+    console.log('Using default profile:', defaultProfile);
 
     setLoading(true);
     try {
@@ -219,8 +224,8 @@ const Assessment = () => {
       
       const assessmentData = {
         user_id: user.id,
-        gender: profileToUse.gender,
-        occupation: profileToUse.occupation,
+        gender: defaultProfile.gender,
+        occupation: defaultProfile.occupation,
         days_indoors: formData.days_indoors,
         self_employed: formData.self_employed,
         growing_stress: formData.growing_stress,
@@ -256,7 +261,14 @@ const Assessment = () => {
         description: `Your mental health risk assessment has been completed. Risk level: ${riskCategory}`,
       });
 
-      navigate('/dashboard');
+      // Reset the form after successful submission
+      resetForm();
+      
+      // Navigate to dashboard after a short delay
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 2000);
+
     } catch (error: any) {
       console.error('Assessment submission error:', error);
       toast({
