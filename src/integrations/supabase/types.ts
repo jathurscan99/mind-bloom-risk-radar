@@ -103,7 +103,7 @@ export type Database = {
           email: string
           full_name?: string | null
           gender?: Database["public"]["Enums"]["gender_type"] | null
-          id: string
+          id?: string
           is_admin?: boolean | null
           occupation?: Database["public"]["Enums"]["occupation_type"] | null
           organization?: string | null
@@ -138,14 +138,7 @@ export type Database = {
       }
     }
     Functions: {
-      get_current_user_id: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      get_current_user_profile: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      [_ in never]: never
     }
     Enums: {
       days_indoors_type:
