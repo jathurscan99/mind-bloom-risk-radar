@@ -13,6 +13,7 @@ export type Database = {
         Row: {
           care_options: Database["public"]["Enums"]["yes_no_maybe_type"]
           changes_habits: Database["public"]["Enums"]["yes_no_maybe_type"]
+          community: string | null
           coping_struggles: Database["public"]["Enums"]["yes_no_maybe_type"]
           created_at: string
           days_indoors: Database["public"]["Enums"]["days_indoors_type"]
@@ -37,6 +38,7 @@ export type Database = {
         Insert: {
           care_options: Database["public"]["Enums"]["yes_no_maybe_type"]
           changes_habits: Database["public"]["Enums"]["yes_no_maybe_type"]
+          community?: string | null
           coping_struggles: Database["public"]["Enums"]["yes_no_maybe_type"]
           created_at?: string
           days_indoors: Database["public"]["Enums"]["days_indoors_type"]
@@ -61,6 +63,7 @@ export type Database = {
         Update: {
           care_options?: Database["public"]["Enums"]["yes_no_maybe_type"]
           changes_habits?: Database["public"]["Enums"]["yes_no_maybe_type"]
+          community?: string | null
           coping_struggles?: Database["public"]["Enums"]["yes_no_maybe_type"]
           created_at?: string
           days_indoors?: Database["public"]["Enums"]["days_indoors_type"]
@@ -84,6 +87,30 @@ export type Database = {
         }
         Relationships: []
       }
+      community_memberships: {
+        Row: {
+          community_name: string
+          id: string
+          is_leader: boolean | null
+          joined_at: string
+          user_id: string
+        }
+        Insert: {
+          community_name: string
+          id?: string
+          is_leader?: boolean | null
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          community_name?: string
+          id?: string
+          is_leader?: boolean | null
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           community: string | null
@@ -93,6 +120,7 @@ export type Database = {
           gender: Database["public"]["Enums"]["gender_type"] | null
           id: string
           is_admin: boolean | null
+          is_community_leader: boolean | null
           occupation: Database["public"]["Enums"]["occupation_type"] | null
           organization: string | null
           updated_at: string
@@ -105,6 +133,7 @@ export type Database = {
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           is_admin?: boolean | null
+          is_community_leader?: boolean | null
           occupation?: Database["public"]["Enums"]["occupation_type"] | null
           organization?: string | null
           updated_at?: string
@@ -117,6 +146,7 @@ export type Database = {
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           is_admin?: boolean | null
+          is_community_leader?: boolean | null
           occupation?: Database["public"]["Enums"]["occupation_type"] | null
           organization?: string | null
           updated_at?: string
@@ -125,6 +155,18 @@ export type Database = {
       }
     }
     Views: {
+      community_analytics: {
+        Row: {
+          assessment_month: string | null
+          community_name: string | null
+          high_risk_count: number | null
+          low_risk_count: number | null
+          moderate_risk_count: number | null
+          severe_risk_count: number | null
+          total_assessments: number | null
+        }
+        Relationships: []
+      }
       community_stats: {
         Row: {
           avg_risk_level: number | null
@@ -136,9 +178,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_risk_trends: {
+        Row: {
+          assessment_count: number | null
+          avg_risk_score: number | null
+          month: string | null
+          predicted_risk_category:
+            | Database["public"]["Enums"]["risk_category_type"]
+            | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      is_community_leader: {
+        Args: { user_id: string; community: string }
+        Returns: boolean
+      }
     }
     Enums: {
       days_indoors_type:

@@ -8,12 +8,15 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DashboardCards from "@/components/dashboard/DashboardCards";
 import AssessmentHistoryList from "@/components/dashboard/AssessmentHistoryList";
 import DashboardQuickActions from "@/components/dashboard/DashboardQuickActions";
+import CommunityLeaderDashboard from "@/components/dashboard/CommunityLeaderDashboard";
+import RiskHistoryChart from "@/components/dashboard/RiskHistoryChart";
 
 const Dashboard = () => {
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [lastAssessment, setLastAssessment] = useState<any>(null);
   const [assessmentHistory, setAssessmentHistory] = useState<any[]>([]);
+  const [userRiskData, setUserRiskData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -52,6 +55,15 @@ const Dashboard = () => {
         .limit(5);
 
       setAssessmentHistory(historyData || []);
+
+      // Get user risk trends
+      const { data: riskData } = await supabase
+        .from('user_risk_trends')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('month', { ascending: false });
+
+      setUserRiskData(riskData || []);
 
       // Profile section
       const { data: profileData } = await supabase
@@ -93,6 +105,7 @@ const Dashboard = () => {
   const getRiskBadgeColor = (category: string) => {
     switch (category) {
       case 'High Risk': return 'bg-red-100 text-red-800';
+      case 'Severe Risk': return 'bg-red-200 text-red-900';
       case 'Moderate Risk': return 'bg-orange-100 text-orange-800';
       case 'Low Risk': return 'bg-yellow-100 text-yellow-800';
       case 'Minimal Risk': return 'bg-green-100 text-green-800';
@@ -115,30 +128,49 @@ const Dashboard = () => {
     );
   }
 
+  // Check if user is a community leader
+  const isCommunityLeader = profile?.is_community_leader === true;
+
   return (
     <div className="min-h-screen bg-gray-50">
       <DashboardHeader profile={profile} user={user} onLogout={handleLogout} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           <div className="flex-1 w-full">
-            <DashboardCards
-              lastAssessment={lastAssessment}
-              profile={profile}
-              assessmentHistory={assessmentHistory}
-              startAssessment={startAssessment}
-              getRiskBadgeColor={getRiskBadgeColor}
-            />
-            <AssessmentHistoryList
-              assessmentHistory={assessmentHistory}
-              navigateToHistory={navigateToHistory}
-              startAssessment={startAssessment}
-              getRiskBadgeColor={getRiskBadgeColor}
-            />
-            <DashboardQuickActions
-              startAssessment={startAssessment}
-              navigateToHistory={navigateToHistory}
-              navigateToResources={navigateToResources}
-            />
+            {isCommunityLeader ? (
+              <CommunityLeaderDashboard 
+                user={user}
+                profile={profile}
+                startAssessment={startAssessment}
+              />
+            ) : (
+              <>
+                <DashboardCards
+                  lastAssessment={lastAssessment}
+                  profile={profile}
+                  assessmentHistory={assessmentHistory}
+                  startAssessment={startAssessment}
+                  getRiskBadgeColor={getRiskBadgeColor}
+                />
+                
+                {/* User Risk History Chart */}
+                <div className="mb-8">
+                  <RiskHistoryChart data={userRiskData} />
+                </div>
+                
+                <AssessmentHistoryList
+                  assessmentHistory={assessmentHistory}
+                  navigateToHistory={navigateToHistory}
+                  startAssessment={startAssessment}
+                  getRiskBadgeColor={getRiskBadgeColor}
+                />
+                <DashboardQuickActions
+                  startAssessment={startAssessment}
+                  navigateToHistory={navigateToHistory}
+                  navigateToResources={navigateToResources}
+                />
+              </>
+            )}
           </div>
           {/* Chat UI column */}
           <div className="w-full lg:w-[400px] flex-shrink-0">
@@ -151,4 +183,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-
