@@ -52,11 +52,37 @@ const defaultFormData: AssessmentData = {
   treatment: 'No'
 };
 
+// Configuration for which questions to show based on user profile
+const getQuestionConfig = (profile: any) => {
+  const config = {
+    showSelfEmployedQuestion: true,
+    showOutdoorQuestion: true,
+    showWorkInterestQuestion: true,
+  };
+
+  // Skip self-employment question for students or retirees
+  if (profile?.occupation === 'Student') {
+    config.showSelfEmployedQuestion = false;
+  }
+
+  // Skip work interest question for students, housewives, or unemployed
+  if (['Student', 'Housewife'].includes(profile?.occupation)) {
+    config.showWorkInterestQuestion = false;
+  }
+
+  return config;
+};
+
 const Assessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<AssessmentData>(defaultFormData);
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
+  const [questionConfig, setQuestionConfig] = useState({
+    showSelfEmployedQuestion: true,
+    showOutdoorQuestion: true,
+    showWorkInterestQuestion: true,
+  });
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -104,10 +130,12 @@ const Assessment = () => {
           console.error('Profile creation error:', createError);
         } else {
           setProfile(newProfile);
+          setQuestionConfig(getQuestionConfig(newProfile));
         }
       } else {
         console.log('Profile found:', profileData);
         setProfile(profileData);
+        setQuestionConfig(getQuestionConfig(profileData));
       }
     } catch (error) {
       console.error('Error fetching user data:', error);
@@ -289,43 +317,55 @@ const Assessment = () => {
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Lifestyle Information</h3>
               
-              <div className="space-y-3">
-                <Label>How often do you go outside?</Label>
-                <Select value={formData.days_indoors} onValueChange={(value) => updateFormData('days_indoors', value as Database['public']['Enums']['days_indoors_type'])}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select frequency" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Go out Every day">Go out every day</SelectItem>
-                    <SelectItem value="1-14 days">1-14 days indoors</SelectItem>
-                    <SelectItem value="15-30 days">15-30 days indoors</SelectItem>
-                    <SelectItem value="31-60 days">31-60 days indoors</SelectItem>
-                    <SelectItem value="More than 2 months">More than 2 months indoors</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              {questionConfig.showOutdoorQuestion && (
+                <div className="space-y-3">
+                  <Label>How often do you go outside?</Label>
+                  <Select value={formData.days_indoors} onValueChange={(value) => updateFormData('days_indoors', value as Database['public']['Enums']['days_indoors_type'])}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select frequency" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Go out Every day">Go out every day</SelectItem>
+                      <SelectItem value="1-14 days">1-14 days indoors</SelectItem>
+                      <SelectItem value="15-30 days">15-30 days indoors</SelectItem>
+                      <SelectItem value="31-60 days">31-60 days indoors</SelectItem>
+                      <SelectItem value="More than 2 months">More than 2 months indoors</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
-              <div className="space-y-3">
-                <Label>Are you self-employed?</Label>
-                <RadioGroup 
-                  value={formData.self_employed} 
-                  onValueChange={(value) => updateFormData('self_employed', value as Database['public']['Enums']['yes_no_maybe_type'])}
-                  className="flex space-x-6"
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Yes" id="self_employed_yes" />
-                    <Label htmlFor="self_employed_yes">Yes</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="No" id="self_employed_no" />
-                    <Label htmlFor="self_employed_no">No</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Maybe" id="self_employed_maybe" />
-                    <Label htmlFor="self_employed_maybe">Maybe</Label>
-                  </div>
-                </RadioGroup>
-              </div>
+              {questionConfig.showSelfEmployedQuestion && (
+                <div className="space-y-3">
+                  <Label>Are you self-employed?</Label>
+                  <RadioGroup 
+                    value={formData.self_employed} 
+                    onValueChange={(value) => updateFormData('self_employed', value as Database['public']['Enums']['yes_no_maybe_type'])}
+                    className="flex space-x-6"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Yes" id="self_employed_yes" />
+                      <Label htmlFor="self_employed_yes">Yes</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="No" id="self_employed_no" />
+                      <Label htmlFor="self_employed_no">No</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Maybe" id="self_employed_maybe" />
+                      <Label htmlFor="self_employed_maybe">Maybe</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+              )}
+
+              {/* Show a message if no questions are displayed */}
+              {!questionConfig.showOutdoorQuestion && !questionConfig.showSelfEmployedQuestion && (
+                <div className="text-center py-8 text-gray-500">
+                  <p>Based on your profile, we'll skip the lifestyle questions.</p>
+                  <p className="text-sm">Click Next to continue with the assessment.</p>
+                </div>
+              )}
             </div>
           </div>
         );
@@ -486,27 +526,29 @@ const Assessment = () => {
             <div className="space-y-4">
               <h3 className="text-lg font-semibold">Work & Social Life</h3>
               
-              <div className="space-y-3">
-                <Label>Do you have interest in your work?</Label>
-                <RadioGroup 
-                  value={formData.work_interest} 
-                  onValueChange={(value) => updateFormData('work_interest', value as Database['public']['Enums']['yes_no_maybe_type'])}
-                  className="flex space-x-6"
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Yes" id="work_yes" />
-                    <Label htmlFor="work_yes">Yes</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="No" id="work_no" />
-                    <Label htmlFor="work_no">No</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Maybe" id="work_maybe" />
-                    <Label htmlFor="work_maybe">Maybe</Label>
-                  </div>
-                </RadioGroup>
-              </div>
+              {questionConfig.showWorkInterestQuestion && (
+                <div className="space-y-3">
+                  <Label>Do you have interest in your work?</Label>
+                  <RadioGroup 
+                    value={formData.work_interest} 
+                    onValueChange={(value) => updateFormData('work_interest', value as Database['public']['Enums']['yes_no_maybe_type'])}
+                    className="flex space-x-6"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Yes" id="work_yes" />
+                      <Label htmlFor="work_yes">Yes</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="No" id="work_no" />
+                      <Label htmlFor="work_no">No</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Maybe" id="work_maybe" />
+                      <Label htmlFor="work_maybe">Maybe</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+              )}
 
               <div className="space-y-3">
                 <Label>Do you feel social weakness?</Label>
@@ -551,6 +593,15 @@ const Assessment = () => {
                   </div>
                 </RadioGroup>
               </div>
+
+              {/* Show a message if work interest question is skipped */}
+              {!questionConfig.showWorkInterestQuestion && (
+                <div className="bg-blue-50 p-4 rounded-lg">
+                  <p className="text-sm text-blue-700">
+                    <strong>Note:</strong> Work-related questions are skipped based on your profile.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         );
@@ -641,7 +692,7 @@ const Assessment = () => {
             </CardTitle>
             <Progress value={progress} className="w-full" />
             <CardDescription>
-              All responses are processed locally and remain private
+              All responses are processed locally and remain private. Questions are tailored based on your profile.
             </CardDescription>
           </CardHeader>
 
