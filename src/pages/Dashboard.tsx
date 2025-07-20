@@ -3,13 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import ChatWidget from "@/components/ChatWidget";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
-import DashboardCards from "@/components/dashboard/DashboardCards";
-import AssessmentHistoryList from "@/components/dashboard/AssessmentHistoryList";
-import DashboardQuickActions from "@/components/dashboard/DashboardQuickActions";
+import UserDashboard from "@/components/dashboard/UserDashboard";
+import AdminDashboard from "@/components/dashboard/AdminDashboard";
 import CommunityLeaderDashboard from "@/components/dashboard/CommunityLeaderDashboard";
-import RiskHistoryChart from "@/components/dashboard/RiskHistoryChart";
 
 const Dashboard = () => {
   const [user, setUser] = useState<any>(null);
@@ -128,55 +125,40 @@ const Dashboard = () => {
     );
   }
 
-  // Check if user is a community leader
+  // Check user role
   const isCommunityLeader = profile?.is_community_leader === true;
+  const isAdmin = profile?.is_admin === true;
+
+  const renderDashboard = () => {
+    if (isAdmin) {
+      return <AdminDashboard user={user} profile={profile} />;
+    } else if (isCommunityLeader) {
+      return (
+        <CommunityLeaderDashboard 
+          user={user}
+          profile={profile}
+          startAssessment={startAssessment}
+        />
+      );
+    } else {
+      return (
+        <UserDashboard
+          user={user}
+          profile={profile}
+          lastAssessment={lastAssessment}
+          assessmentHistory={assessmentHistory}
+          userRiskData={userRiskData}
+          getRiskBadgeColor={getRiskBadgeColor}
+        />
+      );
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <DashboardHeader profile={profile} user={user} onLogout={handleLogout} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          <div className="flex-1 w-full">
-            {isCommunityLeader ? (
-              <CommunityLeaderDashboard 
-                user={user}
-                profile={profile}
-                startAssessment={startAssessment}
-              />
-            ) : (
-              <>
-                <DashboardCards
-                  lastAssessment={lastAssessment}
-                  profile={profile}
-                  assessmentHistory={assessmentHistory}
-                  startAssessment={startAssessment}
-                  getRiskBadgeColor={getRiskBadgeColor}
-                />
-                
-                {/* User Risk History Chart */}
-                <div className="mb-8">
-                  <RiskHistoryChart data={userRiskData} />
-                </div>
-                
-                <AssessmentHistoryList
-                  assessmentHistory={assessmentHistory}
-                  navigateToHistory={navigateToHistory}
-                  startAssessment={startAssessment}
-                  getRiskBadgeColor={getRiskBadgeColor}
-                />
-                <DashboardQuickActions
-                  startAssessment={startAssessment}
-                  navigateToHistory={navigateToHistory}
-                  navigateToResources={navigateToResources}
-                />
-              </>
-            )}
-          </div>
-          {/* Chat UI column */}
-          <div className="w-full lg:w-[400px] flex-shrink-0">
-            <ChatWidget />
-          </div>
-        </div>
+        {renderDashboard()}
       </main>
     </div>
   );
