@@ -212,6 +212,7 @@ const Assessment = () => {
         care_options: fullData.care_options,
         treatment: fullData.treatment,
         predicted_risk_category: riskCategory,
+        assessment_type: assessmentType,
         risk_probabilities: { 
           score: riskScore, 
           assessmentType: assessmentType,
