@@ -40,13 +40,12 @@ const UserDashboardPage = () => {
         setLastAssessment(assessmentData[0]);
       }
 
-      // Get assessment history
+      // Get assessment history (all assessments for chart data)
       const { data: historyData } = await supabase
         .from('assessments')
         .select('*')
         .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(5);
+        .order('created_at', { ascending: false });
 
       setAssessmentHistory(historyData || []);
 

@@ -122,7 +122,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({
         {/* Left Column - Charts and History */}
         <div className="lg:col-span-2 space-y-8">
           {/* Risk History Chart */}
-          <RiskHistoryChart data={userRiskData} />
+          <RiskHistoryChart data={userRiskData} assessmentData={assessmentHistory} />
           
           {/* Assessment History */}
           <AssessmentHistoryList
