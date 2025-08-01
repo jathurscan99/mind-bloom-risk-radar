@@ -57,7 +57,14 @@ const getResourcesForRisk = (riskLevel: string) => {
 };
 
 export const ChatWidget: React.FC = () => {
-  const { currentRiskLevel, shouldShowRiskMessage, clearRiskMessage, lastAssessmentType } = useRiskContext();
+  const { 
+    currentRiskLevel, 
+    shouldShowRiskMessage, 
+    clearRiskMessage, 
+    lastAssessmentType,
+    previousRiskLevel,
+    riskTrend
+  } = useRiskContext();
   const [messages, setMessages] = useState<Message[]>([
     { from: "bot", content: welcomeBotMessage }
   ]);
@@ -69,18 +76,58 @@ export const ChatWidget: React.FC = () => {
     scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight);
   }, [messages]);
 
+  // Generate assessment type display name
+  const getAssessmentTypeDisplay = (type: string | null) => {
+    switch (type) {
+      case 'daily': return 'Daily Check-in';
+      case 'weekly': return 'Weekly Review';
+      case 'full': return 'Full Assessment';
+      default: return 'Assessment';
+    }
+  };
+
+  // Generate trend message
+  const getTrendMessage = () => {
+    if (!previousRiskLevel || !riskTrend) return '';
+    
+    const trendEmojis = {
+      improved: '📈 Great news! Your risk level has improved',
+      declined: '📉 Your risk level has increased',
+      stable: '📊 Your risk level remains stable'
+    };
+    
+    const comparisonText = lastAssessmentType === 'daily' 
+      ? 'compared to yesterday'
+      : lastAssessmentType === 'weekly' 
+      ? 'compared to last week'
+      : 'compared to your previous assessment';
+    
+    return `${trendEmojis[riskTrend]} ${comparisonText} (was ${previousRiskLevel}).`;
+  };
+
   // Show risk level message when assessment is completed
   useEffect(() => {
     if (shouldShowRiskMessage && currentRiskLevel) {
+      const assessmentType = getAssessmentTypeDisplay(lastAssessmentType);
+      const trendMessage = getTrendMessage();
+      
+      let content = `🎯 ${assessmentType} Complete! Your current risk level is: **${currentRiskLevel}**.`;
+      
+      if (trendMessage) {
+        content += ` ${trendMessage}`;
+      }
+      
+      content += ` ${getResourcesForRisk(currentRiskLevel)}`;
+
       const riskMessage = {
         from: "bot" as const,
-        content: `🎯 Assessment Complete! Your current risk level is: ${currentRiskLevel}. ${getResourcesForRisk(currentRiskLevel)}`,
+        content,
         isRiskUpdate: true
       };
       setMessages(prev => [...prev, riskMessage]);
       clearRiskMessage();
     }
-  }, [shouldShowRiskMessage, currentRiskLevel, clearRiskMessage]);
+  }, [shouldShowRiskMessage, currentRiskLevel, clearRiskMessage, lastAssessmentType, previousRiskLevel, riskTrend]);
 
   // Enhanced bot reply with risk-based responses
   const sendMessage = (e?: React.FormEvent) => {

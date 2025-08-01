@@ -9,6 +9,8 @@ interface RiskContextType {
   updateRiskLevel: (level: RiskLevel, score: number, assessmentType: string) => void;
   shouldShowRiskMessage: boolean;
   clearRiskMessage: () => void;
+  previousRiskLevel: RiskLevel | null;
+  riskTrend: 'improved' | 'declined' | 'stable' | null;
 }
 
 const RiskContext = createContext<RiskContextType | undefined>(undefined);
@@ -18,8 +20,28 @@ export const RiskProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [riskScore, setRiskScore] = useState<number | null>(null);
   const [lastAssessmentType, setLastAssessmentType] = useState<string | null>(null);
   const [shouldShowRiskMessage, setShouldShowRiskMessage] = useState(false);
+  const [previousRiskLevel, setPreviousRiskLevel] = useState<RiskLevel | null>(null);
+  const [riskTrend, setRiskTrend] = useState<'improved' | 'declined' | 'stable' | null>(null);
 
   const updateRiskLevel = (level: RiskLevel, score: number, assessmentType: string) => {
+    // Store previous risk level for comparison
+    if (currentRiskLevel) {
+      setPreviousRiskLevel(currentRiskLevel);
+      
+      // Calculate trend
+      const riskLevels = ['Low Risk', 'Moderate Risk', 'High Risk', 'Severe Risk'];
+      const currentIndex = riskLevels.indexOf(currentRiskLevel);
+      const newIndex = riskLevels.indexOf(level);
+      
+      if (newIndex < currentIndex) {
+        setRiskTrend('improved');
+      } else if (newIndex > currentIndex) {
+        setRiskTrend('declined');
+      } else {
+        setRiskTrend('stable');
+      }
+    }
+
     setCurrentRiskLevel(level);
     setRiskScore(score);
     setLastAssessmentType(assessmentType);
@@ -37,7 +59,9 @@ export const RiskProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       lastAssessmentType,
       updateRiskLevel,
       shouldShowRiskMessage,
-      clearRiskMessage
+      clearRiskMessage,
+      previousRiskLevel,
+      riskTrend
     }}>
       {children}
     </RiskContext.Provider>
