@@ -69,11 +69,11 @@ export const ChatWidget: React.FC = () => {
     { from: "bot", content: welcomeBotMessage }
   ]);
   const [input, setInput] = useState("");
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
-    scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight);
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   // Generate assessment type display name
@@ -173,10 +173,7 @@ export const ChatWidget: React.FC = () => {
         )}
       </CardHeader>
       <CardContent className="flex flex-col flex-1 p-2 pb-3">
-        <ScrollArea
-          className="flex-1 overflow-y-auto px-2 mb-1"
-          ref={scrollRef}
-        >
+        <ScrollArea className="flex-1 px-2 mb-1">
           <div className="flex flex-col gap-2 pb-3">
             {messages.map((msg, i) => (
               <div key={i} className={cn(
@@ -190,6 +187,7 @@ export const ChatWidget: React.FC = () => {
                 {msg.content}
               </div>
             ))}
+            <div ref={messagesEndRef} />
           </div>
         </ScrollArea>
         <form
