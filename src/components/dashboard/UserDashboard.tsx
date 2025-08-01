@@ -162,22 +162,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({
         {/* Right Column - Chat Widget */}
         <div className="lg:col-span-1">
           <div className="sticky top-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <MessageSquare className="h-5 w-5 mr-2 text-primary" />
-                  Mental Health Assistant
-                </CardTitle>
-                <CardDescription>
-                  Get personalized support and guidance
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="h-96">
-                  <ChatWidget />
-                </div>
-              </CardContent>
-            </Card>
+            <ChatWidget />
           </div>
         </div>
       </div>
