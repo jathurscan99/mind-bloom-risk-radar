@@ -7,6 +7,7 @@ import { AssessmentTypeSelector } from '@/components/assessment/AssessmentTypeSe
 import { DailyAssessment } from '@/components/assessment/DailyAssessment';
 import { WeeklyAssessment } from '@/components/assessment/WeeklyAssessment';
 import { useBaselineData } from '@/hooks/useBaselineData';
+import { useRiskContext } from '@/hooks/useRiskContext';
 import type { AssessmentType, DailyData, WeeklyData, FullAssessmentData } from '@/types/assessment';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -19,6 +20,7 @@ const Assessment = () => {
   const [lastAssessment, setLastAssessment] = useState<{ type: AssessmentType; date: string } | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { updateRiskLevel } = useRiskContext();
   
   const { baselineData, hasBaselineData } = useBaselineData(user?.id);
 
@@ -193,6 +195,9 @@ const Assessment = () => {
 
       const riskScore = calculateRiskScore(fullData);
       const riskCategory = getRiskCategory(riskScore);
+      
+      // Update risk context for chatbot
+      updateRiskLevel(riskCategory as any, riskScore, assessmentType);
       
       const assessmentData = {
         user_id: user.id,

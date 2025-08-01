@@ -5,16 +5,59 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useRiskContext } from "@/hooks/useRiskContext";
 
 type Message = {
   from: "user" | "bot";
   content: string;
+  isRiskUpdate?: boolean;
 };
 
 const welcomeBotMessage = "Hi! 👋 I'm your mental health assistant. How can I help you today?";
 
+const getRiskBasedResponse = (riskLevel: string, userMessage: string) => {
+  const responses = {
+    "Low Risk": [
+      "That's great to hear! It sounds like you're managing well. Keep up the healthy habits!",
+      "I'm glad you're feeling stable. Would you like some tips to maintain your well-being?",
+      "It's wonderful that you're in a good place mentally. How can I support you further?"
+    ],
+    "Moderate Risk": [
+      "I understand you might be experiencing some challenges. Let's talk about what's on your mind.",
+      "It's important to address stress early. What specific areas would you like to work on?",
+      "You're taking the right step by reaching out. How has your mood been lately?"
+    ],
+    "High Risk": [
+      "I can see you're going through a difficult time. Your mental health is important, and I'm here to help.",
+      "It takes courage to acknowledge when things are tough. Let's explore some coping strategies together.",
+      "I'm concerned about how you're feeling. Have you considered speaking with a mental health professional?"
+    ],
+    "Severe Risk": [
+      "I'm very concerned about your well-being. It's crucial that you reach out for professional support immediately.",
+      "Your safety is the top priority. Please consider contacting a crisis helpline or your healthcare provider.",
+      "You don't have to go through this alone. Immediate professional help is strongly recommended."
+    ]
+  };
+  
+  const riskResponses = responses[riskLevel as keyof typeof responses] || responses["Moderate Risk"];
+  return riskResponses[Math.floor(Math.random() * riskResponses.length)];
+};
+
+const getResourcesForRisk = (riskLevel: string) => {
+  const resources = {
+    "Low Risk": "Continue with self-care practices, regular exercise, and maintaining social connections.",
+    "Moderate Risk": "Consider stress management techniques, mindfulness practices, or talking to a counselor.",
+    "High Risk": "I recommend scheduling an appointment with a mental health professional for proper assessment and support.",
+    "Severe Risk": "Please contact a crisis helpline immediately: National Suicide Prevention Lifeline (988) or emergency services (911)."
+  };
+  
+  return resources[riskLevel as keyof typeof resources] || resources["Moderate Risk"];
+};
+
 export const ChatWidget: React.FC = () => {
+  const { currentRiskLevel, shouldShowRiskMessage, clearRiskMessage, lastAssessmentType } = useRiskContext();
   const [messages, setMessages] = useState<Message[]>([
     { from: "bot", content: welcomeBotMessage }
   ]);
@@ -26,22 +69,46 @@ export const ChatWidget: React.FC = () => {
     scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight);
   }, [messages]);
 
-  // Demo bot reply
+  // Show risk level message when assessment is completed
+  useEffect(() => {
+    if (shouldShowRiskMessage && currentRiskLevel) {
+      const riskMessage = {
+        from: "bot" as const,
+        content: `🎯 Assessment Complete! Your current risk level is: ${currentRiskLevel}. ${getResourcesForRisk(currentRiskLevel)}`,
+        isRiskUpdate: true
+      };
+      setMessages(prev => [...prev, riskMessage]);
+      clearRiskMessage();
+    }
+  }, [shouldShowRiskMessage, currentRiskLevel, clearRiskMessage]);
+
+  // Enhanced bot reply with risk-based responses
   const sendMessage = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!input.trim()) return;
 
     const userMsg = { from: "user" as const, content: input.trim() };
     setMessages((msgs) => [...msgs, userMsg]);
+    const userInput = input.trim();
     setInput("");
 
-    // Fake bot response (replace with API call)
+    // Risk-based bot response
     setTimeout(() => {
+      let botResponse = "I'm here to help you. Can you tell me more about how you're feeling?";
+      
+      if (currentRiskLevel) {
+        botResponse = getRiskBasedResponse(currentRiskLevel, userInput);
+      } else if (userInput.toLowerCase().includes('stress') || userInput.toLowerCase().includes('anxious')) {
+        botResponse = "I hear that you're feeling stressed or anxious. These feelings are valid and I'm here to help you work through them.";
+      } else if (userInput.toLowerCase().includes('help') || userInput.toLowerCase().includes('support')) {
+        botResponse = "I'm glad you're reaching out for support. That's a positive step. What specific area would you like help with?";
+      }
+      
       setMessages(msgs => [
         ...msgs,
         {
           from: "bot",
-          content: `Thanks for sharing. (Imagine your model gives helpful advice & prediction here.)`
+          content: botResponse
         }
       ]);
     }, 800);
@@ -52,6 +119,11 @@ export const ChatWidget: React.FC = () => {
       <CardHeader className="flex flex-row items-center gap-2 bg-blue-50 border-b">
         <MessageCircle className="text-blue-600" />
         <CardTitle className="text-blue-900 text-lg">Counseling Assistant</CardTitle>
+        {currentRiskLevel && (
+          <Badge variant={currentRiskLevel.includes('High') || currentRiskLevel.includes('Severe') ? 'destructive' : 'secondary'} className="ml-auto text-xs">
+            {currentRiskLevel}
+          </Badge>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col flex-1 p-2 pb-3">
         <ScrollArea
@@ -64,6 +136,8 @@ export const ChatWidget: React.FC = () => {
                 "rounded-xl px-3 py-2 max-w-[85%]",
                 msg.from === "user"
                   ? "bg-blue-100 self-end text-right text-gray-900"
+                  : msg.isRiskUpdate
+                  ? "bg-primary/10 border border-primary/20 self-start text-left text-primary font-medium"
                   : "bg-gray-100 self-start text-left text-gray-600"
               )}>
                 {msg.content}
