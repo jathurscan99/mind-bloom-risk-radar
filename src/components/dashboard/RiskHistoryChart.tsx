@@ -21,21 +21,40 @@ interface RiskHistoryChartProps {
 
 const RiskHistoryChart: React.FC<RiskHistoryChartProps> = ({ data, assessmentData = [] }) => {
   const [selectedType, setSelectedType] = useState<AssessmentType | 'all'>('all');
-  // Process assessment data to show monthly trends by type
+  
+  // Process assessment data with appropriate time granularity based on type
   const processedData = assessmentData
     .filter(assessment => selectedType === 'all' || assessment.assessment_type === selectedType)
     .reduce((acc, assessment) => {
-      const monthKey = new Date(assessment.created_at).toLocaleDateString('en-US', { 
-        year: 'numeric', 
-        month: 'short' 
-      });
+      let timeKey: string;
       
-      if (!acc[monthKey]) {
-        acc[monthKey] = {
-          month: monthKey,
+      // Choose time granularity based on assessment type
+      if (selectedType === 'daily') {
+        // For daily: group by day
+        timeKey = new Date(assessment.created_at).toLocaleDateString('en-US', { 
+          month: 'short', 
+          day: 'numeric'
+        });
+      } else if (selectedType === 'weekly') {
+        // For weekly: group by week
+        const date = new Date(assessment.created_at);
+        const weekStart = new Date(date.setDate(date.getDate() - date.getDay()));
+        timeKey = `Week ${weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      } else {
+        // For full assessments and 'all': group by month
+        timeKey = new Date(assessment.created_at).toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'short' 
+        });
+      }
+      
+      if (!acc[timeKey]) {
+        acc[timeKey] = {
+          period: timeKey,
           totalScore: 0,
           count: 0,
-          assessments: []
+          assessments: [],
+          date: new Date(assessment.created_at)
         };
       }
       
@@ -49,18 +68,44 @@ const RiskHistoryChart: React.FC<RiskHistoryChartProps> = ({ data, assessmentDat
         }
       }
       
-      acc[monthKey].totalScore += riskScore;
-      acc[monthKey].count += 1;
-      acc[monthKey].assessments.push(assessment);
+      // If no risk score, derive from category
+      if (riskScore === 0 && assessment.predicted_risk_category) {
+        const categoryToScore: Record<string, number> = {
+          'Minimal Risk': 1,
+          'Low Risk': 2,
+          'Moderate Risk': 3,
+          'High Risk': 4,
+          'Severe Risk': 5
+        };
+        riskScore = categoryToScore[assessment.predicted_risk_category] || 0;
+      }
+      
+      acc[timeKey].totalScore += riskScore;
+      acc[timeKey].count += 1;
+      acc[timeKey].assessments.push(assessment);
       
       return acc;
     }, {} as Record<string, any>);
 
-  const chartData = Object.values(processedData).map((item: any) => ({
-    month: item.month,
-    riskScore: item.count > 0 ? (item.totalScore / item.count).toFixed(2) : 0,
+  // Sort and limit data based on type
+  const sortedData = Object.values(processedData)
+    .sort((a: any, b: any) => a.date.getTime() - b.date.getTime());
+
+  // Limit data points for better visualization
+  let limitedData = sortedData;
+  if (selectedType === 'daily') {
+    limitedData = sortedData.slice(-14); // Last 14 days
+  } else if (selectedType === 'weekly') {
+    limitedData = sortedData.slice(-8); // Last 8 weeks
+  } else {
+    limitedData = sortedData.slice(-12); // Last 12 months
+  }
+
+  const chartData = limitedData.map((item: any) => ({
+    period: item.period,
+    riskScore: item.count > 0 ? Number((item.totalScore / item.count).toFixed(1)) : 0,
     count: item.count
-  })).sort((a, b) => new Date(a.month).getTime() - new Date(b.month).getTime());
+  }));
 
   return (
     <Card>
@@ -102,14 +147,20 @@ const RiskHistoryChart: React.FC<RiskHistoryChartProps> = ({ data, assessmentDat
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis domain={[0, 4]} />
+              <XAxis 
+                dataKey="period" 
+                angle={-45}
+                textAnchor="end"
+                height={60}
+                tick={{ fontSize: 12 }}
+              />
+              <YAxis domain={[0, 5]} tickCount={6} />
                <Tooltip 
                 formatter={(value, name, props) => [
                   `Risk Score: ${value}`,
                   `Assessments: ${props.payload?.count || 0}`
                 ]}
-                labelFormatter={(label) => `Month: ${label}`}
+                labelFormatter={(label) => `Period: ${label}`}
               />
               <Line 
                 type="monotone" 
@@ -127,7 +178,11 @@ const RiskHistoryChart: React.FC<RiskHistoryChartProps> = ({ data, assessmentDat
             <p className="text-sm">
               {selectedType === 'all' 
                 ? 'Complete more assessments to see trends'
-                : `Complete more ${ASSESSMENT_TYPES.find(t => t.id === selectedType)?.title} assessments to see trends`
+                : selectedType === 'daily'
+                ? 'Complete daily check-ins to see daily trends'
+                : selectedType === 'weekly'
+                ? 'Complete weekly reviews to see weekly trends'
+                : 'Complete more full assessments to see monthly trends'
               }
             </p>
           </div>
