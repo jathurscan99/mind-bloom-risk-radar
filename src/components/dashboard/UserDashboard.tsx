@@ -141,55 +141,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       </div>
 
-      {/* Main Action Cards */}
-      <section className="py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-foreground mb-4">
-            Welcome to Your Mental Health Journey
-          </h2>
-          <p className="text-xl text-muted-foreground">
-            Choose how you'd like to check in today
-          </p>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-          <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer" onClick={startAssessment}>
-            <CardHeader>
-              <Brain className="h-12 w-12 text-blue-600 mx-auto mb-4" />
-              <CardTitle>Take Assessment</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription>
-                Start your mental health check-in
-              </CardDescription>
-            </CardContent>
-          </Card>
-
-          <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer" onClick={navigateToHistory}>
-            <CardHeader>
-              <BarChart3 className="h-12 w-12 text-green-600 mx-auto mb-4" />
-              <CardTitle>My Dashboard</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription>
-                View your progress & history
-              </CardDescription>
-            </CardContent>
-          </Card>
-
-          <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate('/resources')}>
-            <CardHeader>
-              <Users className="h-12 w-12 text-purple-600 mx-auto mb-4" />
-              <CardTitle>Get Support</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <CardDescription>
-                Access resources and help
-              </CardDescription>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
 
       {/* Footer */}
       <footer className="bg-muted mt-16 py-12">
