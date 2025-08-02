@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Brain, TrendingUp, History, MessageSquare, AlertTriangle } from "lucide-react";
+import { Calendar, Brain, TrendingUp, History, MessageSquare, AlertTriangle, BarChart3, Users } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 import RiskHistoryChart from "./RiskHistoryChart";
 import AssessmentHistoryList from "./AssessmentHistoryList";
@@ -131,32 +131,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({
             startAssessment={startAssessment}
             getRiskBadgeColor={getRiskBadgeColor}
           />
-
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-              <CardDescription>
-                Take care of your mental health with these actions
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button onClick={startAssessment} className="h-20 flex flex-col items-center justify-center">
-                  <Brain className="h-6 w-6 mb-2" />
-                  New Assessment
-                </Button>
-                <Button variant="outline" onClick={navigateToHistory} className="h-20 flex flex-col items-center justify-center">
-                  <History className="h-6 w-6 mb-2" />
-                  View History
-                </Button>
-                <Button variant="outline" onClick={() => navigate('/resources')} className="h-20 flex flex-col items-center justify-center">
-                  <MessageSquare className="h-6 w-6 mb-2" />
-                  Resources
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         {/* Right Column - Chat Widget */}
@@ -166,6 +140,71 @@ const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Main Action Cards */}
+      <section className="py-16">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-foreground mb-4">
+            Welcome to Your Mental Health Journey
+          </h2>
+          <p className="text-xl text-muted-foreground">
+            Choose how you'd like to check in today
+          </p>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer" onClick={startAssessment}>
+            <CardHeader>
+              <Brain className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+              <CardTitle>Take Assessment</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>
+                Start your mental health check-in
+              </CardDescription>
+            </CardContent>
+          </Card>
+
+          <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer" onClick={navigateToHistory}>
+            <CardHeader>
+              <BarChart3 className="h-12 w-12 text-green-600 mx-auto mb-4" />
+              <CardTitle>My Dashboard</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>
+                View your progress & history
+              </CardDescription>
+            </CardContent>
+          </Card>
+
+          <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate('/resources')}>
+            <CardHeader>
+              <Users className="h-12 w-12 text-purple-600 mx-auto mb-4" />
+              <CardTitle>Get Support</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>
+                Access resources and help
+              </CardDescription>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-muted mt-16 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <div className="flex items-center mb-4 md:mb-0">
+              <Brain className="h-8 w-8 text-primary mr-3" />
+              <span className="text-xl font-bold">Mental Wellbeing Compass</span>
+            </div>
+            <div className="text-muted-foreground text-sm">
+              © 2024 Mental Wellbeing Compass. Privacy-first mental health assessment.
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
