@@ -162,8 +162,8 @@ export const ChatWidget: React.FC = () => {
   };
 
   return (
-    <Card className="w-full max-w-md h-[475px] flex flex-col shadow-lg border-2 border-blue-100">
-      <CardHeader className="flex flex-row items-center gap-2 bg-blue-50 border-b">
+    <Card className="w-full max-w-md h-[500px] flex flex-col shadow-lg border-2 border-blue-100">
+      <CardHeader className="flex flex-row items-center gap-2 bg-blue-50 border-b py-3 px-4 flex-shrink-0">
         <MessageCircle className="text-blue-600" />
         <CardTitle className="text-blue-900 text-lg">Counseling Assistant</CardTitle>
         {currentRiskLevel && (
@@ -172,45 +172,49 @@ export const ChatWidget: React.FC = () => {
           </Badge>
         )}
       </CardHeader>
-      <CardContent className="flex flex-col flex-1 p-2 pb-3">
-        <ScrollArea className="flex-1 px-2 mb-1">
-          <div className="flex flex-col gap-2 pb-3">
-            {messages.map((msg, i) => (
-              <div key={i} className={cn(
-                "rounded-xl px-3 py-2 max-w-[85%]",
-                msg.from === "user"
-                  ? "bg-blue-100 self-end text-right text-gray-900"
-                  : msg.isRiskUpdate
-                  ? "bg-primary/10 border border-primary/20 self-start text-left text-primary font-medium"
-                  : "bg-gray-100 self-start text-left text-gray-600"
-              )}>
-                {msg.content}
-              </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
-        </ScrollArea>
-        <form
-          className="flex mt-2 gap-2"
-          onSubmit={sendMessage}
-          autoComplete="off"
-        >
-          <Input
-            placeholder="Type your message..."
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            className="rounded-full bg-white border"
-          />
-          <Button
-            type="submit"
-            disabled={!input.trim()}
-            className="rounded-full"
-            variant="default"
-            aria-label="Send"
+      <CardContent className="flex flex-col flex-1 p-0 overflow-hidden">
+        <div className="flex-1 flex flex-col min-h-0">
+          <ScrollArea className="flex-1 px-4 py-2">
+            <div className="flex flex-col gap-3 pr-2">
+              {messages.map((msg, i) => (
+                <div key={i} className={cn(
+                  "rounded-xl px-3 py-2 max-w-[85%] break-words",
+                  msg.from === "user"
+                    ? "bg-blue-100 self-end text-right text-gray-900"
+                    : msg.isRiskUpdate
+                    ? "bg-primary/10 border border-primary/20 self-start text-left text-primary font-medium"
+                    : "bg-gray-100 self-start text-left text-gray-600"
+                )}>
+                  {msg.content}
+                </div>
+              ))}
+              <div ref={messagesEndRef} />
+            </div>
+          </ScrollArea>
+        </div>
+        <div className="border-t bg-background p-3 flex-shrink-0">
+          <form
+            className="flex gap-2"
+            onSubmit={sendMessage}
+            autoComplete="off"
           >
-            Send
-          </Button>
-        </form>
+            <Input
+              placeholder="Type your message..."
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              className="rounded-full bg-white border flex-1"
+            />
+            <Button
+              type="submit"
+              disabled={!input.trim()}
+              className="rounded-full px-6"
+              variant="default"
+              aria-label="Send"
+            >
+              Send
+            </Button>
+          </form>
+        </div>
       </CardContent>
     </Card>
   );
