@@ -31,6 +31,49 @@ const UserDashboard: React.FC<UserDashboardProps> = ({
 
   return (
     <div className="space-y-8">
+      {/* Main Action Cards */}
+      <div className="text-center space-y-8">
+        <div className="space-y-4">
+          <h1 className="text-4xl font-bold">Welcome to Your Mental Health Journey</h1>
+          <p className="text-xl text-muted-foreground">Choose how you'd like to check in today</p>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          {/* Take Assessment */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={startAssessment}>
+            <CardContent className="p-8 text-center">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Brain className="h-8 w-8 text-blue-600" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Take Assessment</h3>
+              <p className="text-muted-foreground">Start your mental health check-in</p>
+            </CardContent>
+          </Card>
+
+          {/* My Dashboard */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => navigate('/user-dashboard')}>
+            <CardContent className="p-8 text-center">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BarChart3 className="h-8 w-8 text-green-600" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">My Dashboard</h3>
+              <p className="text-muted-foreground">View your progress & history</p>
+            </CardContent>
+          </Card>
+
+          {/* Get Support */}
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => window.open('/support', '_blank')}>
+            <CardContent className="p-8 text-center">
+              <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <MessageSquare className="h-8 w-8 text-orange-600" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Get Support</h3>
+              <p className="text-muted-foreground">Access resources and help</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
       {/* Quick Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Current Risk Level */}
