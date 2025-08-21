@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Shield, Users, TrendingUp, AlertTriangle } from 'lucide-react';
 import CommunityAnalyticsChart from './CommunityAnalyticsChart';
+import DepartmentAnalyticsChart from './DepartmentAnalyticsChart';
 import RiskHistoryChart from './RiskHistoryChart';
 
 interface CommunityLeaderDashboardProps {
@@ -156,6 +157,9 @@ const CommunityLeaderDashboard: React.FC<CommunityLeaderDashboardProps> = ({
         </div>
         <CommunityAnalyticsChart data={communityData} communityName={communityName} />
       </div>
+
+      {/* Department Analytics */}
+      <DepartmentAnalyticsChart communityName={communityName} />
 
       {/* Community Resources */}
       <Card>

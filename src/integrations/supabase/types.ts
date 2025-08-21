@@ -119,42 +119,75 @@ export type Database = {
         }
         Relationships: []
       }
+      department_options: {
+        Row: {
+          community_type: string
+          created_at: string
+          department_name: string
+          id: string
+          job_roles: string[]
+        }
+        Insert: {
+          community_type: string
+          created_at?: string
+          department_name: string
+          id?: string
+          job_roles?: string[]
+        }
+        Update: {
+          community_type?: string
+          created_at?: string
+          department_name?: string
+          id?: string
+          job_roles?: string[]
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           community: string | null
+          community_type: string | null
           created_at: string
+          department: string | null
           email: string
           full_name: string | null
           gender: Database["public"]["Enums"]["gender_type"] | null
           id: string
           is_admin: boolean | null
           is_community_leader: boolean | null
+          job_role: string | null
           occupation: Database["public"]["Enums"]["occupation_type"] | null
           organization: string | null
           updated_at: string
         }
         Insert: {
           community?: string | null
+          community_type?: string | null
           created_at?: string
+          department?: string | null
           email: string
           full_name?: string | null
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           is_admin?: boolean | null
           is_community_leader?: boolean | null
+          job_role?: string | null
           occupation?: Database["public"]["Enums"]["occupation_type"] | null
           organization?: string | null
           updated_at?: string
         }
         Update: {
           community?: string | null
+          community_type?: string | null
           created_at?: string
+          department?: string | null
           email?: string
           full_name?: string | null
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           is_admin?: boolean | null
           is_community_leader?: boolean | null
+          job_role?: string | null
           occupation?: Database["public"]["Enums"]["occupation_type"] | null
           organization?: string | null
           updated_at?: string
