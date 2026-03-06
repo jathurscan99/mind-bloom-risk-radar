@@ -1,0 +1,434 @@
+{
+  "assessment_type": "WEEKLY_REVIEW",
+  "assessment_config": {
+    "name": "Weekly Mental Health Review",
+    "frequency": "Weekly",
+    "target_features": 15,
+    "description": "Comprehensive weekly review of mental health status"
+  },
+  "version": "1.0",
+  "created_timestamp": "2025-09-02T17:34:01.587118",
+  "feature_names": [
+    "Mood_Swings",
+    "Coping_Struggles",
+    "behavioral_change_score",
+    "social_isolation_score",
+    "emotional_instability_score",
+    "stress_isolation_interaction",
+    "crisis_risk_score",
+    "Occupation_Student",
+    "Growing_Stress_No",
+    "Growing_Stress_Yes",
+    "Work_Interest_No",
+    "Social_Weakness_No",
+    "Social_Weakness_Yes",
+    "Changes_Habits_No",
+    "Changes_Habits_Yes"
+  ],
+  "categorical_cols": [
+    "Days_Indoors",
+    "Gender",
+    "Occupation",
+    "Growing_Stress",
+    "Work_Interest",
+    "Social_Weakness",
+    "Changes_Habits"
+  ],
+  "feature_encodings": {
+    "Gender": {
+      "Male": 0,
+      "Female": 1
+    },
+    "Age": {},
+    "Occupation": {
+      "Student": 0,
+      "Corporate": 1,
+      "Business": 2,
+      "Housewife": 3,
+      "Others": 4
+    },
+    "Days_Indoors": {
+      "Go out Every day": 0,
+      "1-14 days": 1,
+      "15-30 days": 2,
+      "31-60 days": 3,
+      "More than 2 months": 4
+    },
+    "Mood_Swings": {
+      "Low": 0,
+      "Medium": 1,
+      "High": 2
+    },
+    "Growing_Stress": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Coping_Struggles": {
+      "No": 0,
+      "Yes": 1
+    },
+    "Work_Interest": {
+      "Yes": 0,
+      "Maybe": 1,
+      "No": 2
+    },
+    "Social_Weakness": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Changes_Habits": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Mental_Health_History": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "mental_health_interview": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "family_history": {
+      "No": 0,
+      "Yes": 1
+    },
+    "treatment": {
+      "No": 0,
+      "Yes": 1
+    },
+    "self_employed": {
+      "No": 0,
+      "Yes": 1
+    },
+    "care_options": {
+      "no": 0,
+      "not sure": 0.5,
+      "yes": 1
+    },
+    "risk_category": {
+      "Minimal Risk": 0,
+      "Low Risk": 1,
+      "Moderate Risk": 2,
+      "High Risk": 3
+    },
+    "yes_no_maybe": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "yes_no": {
+      "No": 0,
+      "Yes": 1
+    },
+    "binary": {
+      "no": 0,
+      "yes": 1
+    },
+    "three_level": {
+      "no": 0,
+      "maybe": 1,
+      "yes": 2
+    }
+  },
+  "label_encoder_classes": [
+    "High Risk",
+    "Low Risk",
+    "Minimal Risk",
+    "Moderate Risk"
+  ],
+  "num_classes": 4,
+  "needs_padding": true,
+  "target_padding_size": 20,
+  "padding_value": 0,
+  "pipeline_info": {
+    "pipeline_type": "Pipeline",
+    "steps": [
+      {
+        "name": "columntransformer",
+        "type": "ColumnTransformer",
+        "transformers": {
+          "numeric": {
+            "type": "Pipeline",
+            "steps": {
+              "imputer": {
+                "type": "SimpleImputer"
+              },
+              "scaler": {
+                "type": "StandardScaler",
+                "scale": [
+                  0.8084708260716426,
+                  0.4992018812683973,
+                  0.28273626031915233,
+                  0.2682645841605201,
+                  0.24979892326866435,
+                  0.2611159300623393,
+                  0.19557305074573617
+                ],
+                "mean": [
+                  0.9704463390170511,
+                  0.4717602808425276,
+                  0.5361534603811434,
+                  0.4487796783206763,
+                  0.48974841190237384,
+                  0.2353814837369251,
+                  0.2579043380140421
+                ],
+                "var": [
+                  0.6536250766089642,
+                  0.24920251826190704,
+                  0.07993979289925947,
+                  0.07196588711481679,
+                  0.062399502066184054,
+                  0.06818152893232046,
+                  0.0382488181779943
+                ]
+              }
+            }
+          },
+          "categorical": {
+            "type": "Pipeline",
+            "steps": {
+              "imputer": {
+                "type": "SimpleImputer"
+              },
+              "onehot": {
+                "type": "OneHotEncoder",
+                "categories": [
+                  [
+                    "1-14 days",
+                    "15-30 days",
+                    "31-60 days",
+                    "Go out Every day",
+                    "More than 2 months"
+                  ],
+                  [
+                    "Female",
+                    "Male"
+                  ],
+                  [
+                    "Business",
+                    "Corporate",
+                    "Housewife",
+                    "Others",
+                    "Student"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ]
+                ],
+                "drop_idx": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "feature_selection",
+        "type": "SelectKBest",
+        "scores": [
+          19782.15087032581,
+          23426.143656970933,
+          4335.853914827767,
+          4143.395688674231,
+          143826.72697991843,
+          13858.913565185347,
+          72669.67913900183,
+          49.518115037305414,
+          136.77152832981065,
+          175.96100446011926,
+          209.78772523840726,
+          198.4263575129972,
+          494.76562968763847,
+          654.6886354239947,
+          244.1174769611706,
+          925.2267734149896,
+          9979.998445537345,
+          11354.403650583545,
+          1341.2641411460922,
+          796.5528175324115,
+          5374.5161783305875,
+          4182.59577733498,
+          3107.4157814807027,
+          1911.8082791797237
+        ],
+        "selected_features_mask": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "selected_features_count": 15,
+        "k": 15
+      }
+    ],
+    "transformers": {},
+    "feature_flow": {},
+    "step_names": [
+      "columntransformer",
+      "feature_selection"
+    ]
+  },
+  "original_metadata": {
+    "assessment_type": "WEEKLY_REVIEW",
+    "assessment_config": {
+      "name": "Weekly Review",
+      "frequency": "weekly",
+      "core_features": [
+        "Mood_Swings",
+        "Growing_Stress",
+        "Coping_Struggles",
+        "Work_Interest",
+        "Social_Weakness",
+        "Days_Indoors",
+        "Changes_Habits"
+      ],
+      "description": "Weekly assessment including recent patterns and changes"
+    },
+    "label_encoder_classes_": [
+      "High Risk",
+      "Low Risk",
+      "Minimal Risk",
+      "Moderate Risk"
+    ],
+    "num_classes": 4,
+    "feature_names": [
+      "Mood_Swings",
+      "Coping_Struggles",
+      "behavioral_change_score",
+      "social_isolation_score",
+      "emotional_instability_score",
+      "stress_isolation_interaction",
+      "crisis_risk_score",
+      "Occupation_Student",
+      "Growing_Stress_No",
+      "Growing_Stress_Yes",
+      "Work_Interest_No",
+      "Social_Weakness_No",
+      "Social_Weakness_Yes",
+      "Changes_Habits_No",
+      "Changes_Habits_Yes"
+    ],
+    "categorical_cols": [
+      "Days_Indoors",
+      "Gender",
+      "Occupation",
+      "Growing_Stress",
+      "Work_Interest",
+      "Social_Weakness",
+      "Changes_Habits"
+    ],
+    "save_timestamp": "2025-09-02T17:34:01.587118",
+    "preprocessor_steps": [
+      "columntransformer",
+      "feature_selection",
+      "feature_padder"
+    ],
+    "data_shape": {
+      "train_shape": [
+        199400,
+        14
+      ],
+      "test_shape": [
+        85458,
+        14
+      ]
+    },
+    "version": "1.0",
+    "needs_padding": true,
+    "target_padding_size": 20,
+    "save_method": "without_feature_padder"
+  },
+  "conversion_info": {
+    "converted_from": "pickle/joblib",
+    "conversion_method": "MentalHealthPreprocessorConverter",
+    "supports_web_integration": true,
+    "preprocessing_steps": [
+      "feature_encoding",
+      "scaling",
+      "feature_selection",
+      "padding"
+    ]
+  },
+  "scaler_config": {
+    "numeric": {
+      "type": "StandardScaler",
+      "scale": [
+        0.8084708260716426,
+        0.4992018812683973,
+        0.28273626031915233,
+        0.2682645841605201,
+        0.24979892326866435,
+        0.2611159300623393,
+        0.19557305074573617
+      ],
+      "mean": [
+        0.9704463390170511,
+        0.4717602808425276,
+        0.5361534603811434,
+        0.4487796783206763,
+        0.48974841190237384,
+        0.2353814837369251,
+        0.2579043380140421
+      ],
+      "var": [
+        0.6536250766089642,
+        0.24920251826190704,
+        0.07993979289925947,
+        0.07196588711481679,
+        0.062399502066184054,
+        0.06818152893232046,
+        0.0382488181779943
+      ]
+    }
+  }
+}

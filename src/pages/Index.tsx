@@ -145,7 +145,7 @@ const Index = () => {
             </div>
             
             <div className="text-center">
-              <div className="bg-secondary/10 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
+              <div className="bg-primary/10 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
                 <span className="text-2xl font-bold text-secondary">2</span>
               </div>
               <h3 className="text-xl font-semibold mb-4">Get Insights</h3>
@@ -155,7 +155,7 @@ const Index = () => {
             </div>
             
             <div className="text-center">
-              <div className="bg-accent/10 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
+              <div className="bg-primary/10 p-4 rounded-full w-16 h-16 mx-auto mb-6 flex items-center justify-center">
                 <span className="text-2xl font-bold text-accent">3</span>
               </div>
               <h3 className="text-xl font-semibold mb-4">Track Progress</h3>

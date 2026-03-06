@@ -1,0 +1,26 @@
+{
+  "successful": [
+    {
+      "input": "Assessment_model_output4/daily_stage_preprocessor.pkl",
+      "output": "mind-bloom-risk-radar/public/web_model/daily_checkin_preprocessor.json"
+    },
+    {
+      "input": "Assessment_model_output4/weekly_stage_preprocessor.pkl",
+      "output": "mind-bloom-risk-radar/public/web_model/weekly_review_preprocessor.json"
+    },
+    {
+      "input": "Assessment_model_output4/full_stage_preprocessor.pkl",
+      "output": "mind-bloom-risk-radar/public/web_model/full_assessment_preprocessor.json"
+    },
+    {
+      "input": "Assessment_model_output4/mental_health_preprocessor.pkl",
+      "output": "mind-bloom-risk-radar/public/web_model/mental_health_preprocessor.json"
+    }
+  ],
+  "failed": [],
+  "summary": {
+    "total_attempted": 4,
+    "successful_count": 4,
+    "failed_count": 0
+  }
+}

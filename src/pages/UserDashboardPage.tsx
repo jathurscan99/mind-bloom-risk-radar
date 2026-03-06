@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -30,7 +31,7 @@ const UserDashboardPage = () => {
 
       // Get latest assessment
       const { data: assessmentData } = await supabase
-        .from('assessments')
+        .from('federated_sessions')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
@@ -42,7 +43,7 @@ const UserDashboardPage = () => {
 
       // Get assessment history (all assessments for chart data)
       const { data: historyData } = await supabase
-        .from('assessments')
+        .from('federated_sessions')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });

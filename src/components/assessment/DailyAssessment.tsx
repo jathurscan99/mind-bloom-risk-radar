@@ -37,10 +37,9 @@ const questions = [
   {
     key: 'coping_struggles' as keyof DailyData,
     title: 'Are you struggling to cope today?',
-    type: 'yes_no_maybe',
+    type: 'yes_no',
     options: [
       { value: 'No', label: 'No' },
-      { value: 'Maybe', label: 'Maybe' },
       { value: 'Yes', label: 'Yes' }
     ]
   },
@@ -68,13 +67,7 @@ const questions = [
 
 export const DailyAssessment: React.FC<DailyAssessmentProps> = ({ onComplete, onBack }) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [formData, setFormData] = useState<DailyData>({
-    mood_swings: 'Low',
-    growing_stress: 'No',
-    coping_struggles: 'No',
-    work_interest: 'Yes',
-    social_weakness: 'No'
-  });
+  const [formData, setFormData] = useState<Partial<DailyData>>({});
 
   const progress = ((currentStep + 1) / questions.length) * 100;
   const currentQuestion = questions[currentStep];
@@ -87,7 +80,7 @@ export const DailyAssessment: React.FC<DailyAssessmentProps> = ({ onComplete, on
     if (currentStep < questions.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
-      onComplete(formData);
+      onComplete(formData as DailyData);
     }
   };
 

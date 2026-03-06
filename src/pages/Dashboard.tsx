@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -35,7 +36,7 @@ const Dashboard = () => {
 
       // Get latest assessment
       const { data: assessmentData } = await supabase
-        .from('assessments')
+        .from('federated_sessions')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
@@ -47,7 +48,7 @@ const Dashboard = () => {
 
       // Get assessment history
       const { data: historyData } = await supabase
-        .from('assessments')
+        .from('federated_sessions')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })

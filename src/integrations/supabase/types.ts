@@ -7,93 +7,106 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
   }
   public: {
     Tables: {
-      assessments: {
+      federated_sessions: {
         Row: {
-          assessment_type: string | null
-          care_options: Database["public"]["Enums"]["yes_no_maybe_type"]
-          changes_habits: Database["public"]["Enums"]["yes_no_maybe_type"]
-          community: string | null
-          coping_struggles: Database["public"]["Enums"]["yes_no_maybe_type"]
-          created_at: string
-          days_indoors: Database["public"]["Enums"]["days_indoors_type"]
-          family_history: Database["public"]["Enums"]["yes_no_maybe_type"]
-          gender: Database["public"]["Enums"]["gender_type"]
-          growing_stress: Database["public"]["Enums"]["yes_no_maybe_type"]
           id: string
-          mental_health_history: Database["public"]["Enums"]["yes_no_maybe_type"]
-          mental_health_interview: Database["public"]["Enums"]["yes_no_maybe_type"]
-          mood_swings: Database["public"]["Enums"]["mood_level_type"]
-          occupation: Database["public"]["Enums"]["occupation_type"]
-          predicted_risk_category:
-            | Database["public"]["Enums"]["risk_category_type"]
-            | null
-          risk_probabilities: Json | null
-          self_employed: Database["public"]["Enums"]["yes_no_maybe_type"]
-          social_weakness: Database["public"]["Enums"]["yes_no_maybe_type"]
-          treatment: Database["public"]["Enums"]["yes_no_maybe_type"]
-          user_id: string
-          work_interest: Database["public"]["Enums"]["yes_no_maybe_type"]
+          user_id: string | null
+          session_id: string
+          assessment_type: string
+          community: string | null
+          created_at: string
+          risk_category: string
+          risk_score_range: string
+          model_version: string
+          model_used: string
+          confidence_level: string
+          has_baseline: boolean | null
+          processing_info: Json | null
         }
         Insert: {
-          assessment_type?: string | null
-          care_options: Database["public"]["Enums"]["yes_no_maybe_type"]
-          changes_habits: Database["public"]["Enums"]["yes_no_maybe_type"]
-          community?: string | null
-          coping_struggles: Database["public"]["Enums"]["yes_no_maybe_type"]
-          created_at?: string
-          days_indoors: Database["public"]["Enums"]["days_indoors_type"]
-          family_history: Database["public"]["Enums"]["yes_no_maybe_type"]
-          gender: Database["public"]["Enums"]["gender_type"]
-          growing_stress: Database["public"]["Enums"]["yes_no_maybe_type"]
           id?: string
-          mental_health_history: Database["public"]["Enums"]["yes_no_maybe_type"]
-          mental_health_interview: Database["public"]["Enums"]["yes_no_maybe_type"]
-          mood_swings: Database["public"]["Enums"]["mood_level_type"]
-          occupation: Database["public"]["Enums"]["occupation_type"]
-          predicted_risk_category?:
-            | Database["public"]["Enums"]["risk_category_type"]
-            | null
-          risk_probabilities?: Json | null
-          self_employed: Database["public"]["Enums"]["yes_no_maybe_type"]
-          social_weakness: Database["public"]["Enums"]["yes_no_maybe_type"]
-          treatment: Database["public"]["Enums"]["yes_no_maybe_type"]
-          user_id: string
-          work_interest: Database["public"]["Enums"]["yes_no_maybe_type"]
+          user_id?: string | null
+          session_id: string
+          assessment_type: string
+          community: string | null
+          created_at: string
+          risk_category: string
+          risk_score_range: string
+          model_version: string
+          model_used: string
+          confidence_level: string
+          has_baseline?: boolean | null
+          processing_info?: Json | null
         }
         Update: {
-          assessment_type?: string | null
-          care_options?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          changes_habits?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          community?: string | null
-          coping_struggles?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          created_at?: string
-          days_indoors?: Database["public"]["Enums"]["days_indoors_type"]
-          family_history?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          gender?: Database["public"]["Enums"]["gender_type"]
-          growing_stress?: Database["public"]["Enums"]["yes_no_maybe_type"]
           id?: string
-          mental_health_history?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          mental_health_interview?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          mood_swings?: Database["public"]["Enums"]["mood_level_type"]
-          occupation?: Database["public"]["Enums"]["occupation_type"]
-          predicted_risk_category?:
-            | Database["public"]["Enums"]["risk_category_type"]
-            | null
-          risk_probabilities?: Json | null
-          self_employed?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          social_weakness?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          treatment?: Database["public"]["Enums"]["yes_no_maybe_type"]
-          user_id?: string
-          work_interest?: Database["public"]["Enums"]["yes_no_maybe_type"]
+          user_id?: string | null
+          session_id?: string
+          assessment_type?: string
+          community: string | null
+          created_at: string
+          risk_category?: string
+          risk_score_range?: string
+          model_version?: string
+          model_used?: string
+          confidence_level?: string
+          has_baseline?: boolean | null
+          processing_info?: Json | null
         }
         Relationships: []
+      }
+      community_mental_health_data: {
+        Row: {
+          anxiety: number | null
+          bipolar: number | null
+          depression: number | null
+          normal: number | null
+          personality_disorder: number | null
+          stress: number | null
+          suicidal: number | null
+          id: string
+          timestamp: string | null
+          interaction_count: number | null
+          department: string | null
+          job_role: string | null
+          community: string | null
+        }
+        Insert: {
+          anxiety?: number | null
+          bipolar?: number | null
+          depression?: number | null
+          normal?: number | null
+          personality_disorder?: number | null
+          stress?: number | null
+          suicidal?: number | null
+          interaction_count?: number | null
+          department?: string | null
+          job_role?: string | null
+          community?: string | null
+          id?: string
+          timestamp?: string | null
+        }
+        Update: {
+          anxiety?: number | null
+          bipolar?: number | null
+          depression?: number | null    
+          normal?: number | null
+          personality_disorder?: number | null
+          stress?: number | null
+          suicidal?: number | null
+          id?: string
+          timestamp?: string | null
+          interaction_count?: number | null
+          department?: string | null
+          job_role?: string | null
+          community?: string | null
+        }
       }
       community_memberships: {
         Row: {
@@ -143,6 +156,7 @@ export type Database = {
         }
         Relationships: []
       }
+      
       profiles: {
         Row: {
           community: string | null
@@ -151,12 +165,12 @@ export type Database = {
           department: string | null
           email: string
           full_name: string | null
-          gender: Database["public"]["Enums"]["gender_type"] | null
+          Gender: Database["public"]["Enums"]["gender_type"] | null
           id: string
           is_admin: boolean | null
           is_community_leader: boolean | null
           job_role: string | null
-          occupation: Database["public"]["Enums"]["occupation_type"] | null
+          Occupation: Database["public"]["Enums"]["occupation_type"] | null
           organization: string | null
           updated_at: string
         }
@@ -167,12 +181,12 @@ export type Database = {
           department?: string | null
           email: string
           full_name?: string | null
-          gender?: Database["public"]["Enums"]["gender_type"] | null
+          Gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           is_admin?: boolean | null
           is_community_leader?: boolean | null
           job_role?: string | null
-          occupation?: Database["public"]["Enums"]["occupation_type"] | null
+          Occupation?: Database["public"]["Enums"]["occupation_type"] | null
           organization?: string | null
           updated_at?: string
         }
@@ -183,12 +197,12 @@ export type Database = {
           department?: string | null
           email?: string
           full_name?: string | null
-          gender?: Database["public"]["Enums"]["gender_type"] | null
+          Gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           is_admin?: boolean | null
           is_community_leader?: boolean | null
           job_role?: string | null
-          occupation?: Database["public"]["Enums"]["occupation_type"] | null
+          Occupation?: Database["public"]["Enums"]["occupation_type"] | null
           organization?: string | null
           updated_at?: string
         }
@@ -224,9 +238,7 @@ export type Database = {
           assessment_count: number | null
           avg_risk_score: number | null
           month: string | null
-          predicted_risk_category:
-            | Database["public"]["Enums"]["risk_category_type"]
-            | null
+          risk_category: string | null
           user_id: string | null
         }
         Relationships: []
@@ -245,15 +257,13 @@ export type Database = {
         | "15-30 days"
         | "31-60 days"
         | "More than 2 months"
-      gender_type: "Male" | "Female" | "Other"
-      mood_level_type: "Low" | "Medium" | "High"
+      gender_type: "Male" | "Female" 
+      mood_map: "Low" | "Medium" | "High"
       occupation_type:
         | "Student"
         | "Corporate"
         | "Housewife"
-        | "Healthcare"
-        | "Technology"
-        | "Education"
+        | "Bussiness"
         | "Others"
       risk_category_type:
         | "Low Risk"
@@ -261,6 +271,7 @@ export type Database = {
         | "High Risk"
         | "Severe Risk"
       yes_no_maybe_type: "Yes" | "No" | "Maybe"
+      yes_no_type: "Yes" | "No"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -395,15 +406,13 @@ export const Constants = {
         "31-60 days",
         "More than 2 months",
       ],
-      gender_type: ["Male", "Female", "Other"],
+      gender_type: ["Male", "Female"],
       mood_level_type: ["Low", "Medium", "High"],
       occupation_type: [
         "Student",
         "Corporate",
         "Housewife",
-        "Healthcare",
-        "Technology",
-        "Education",
+        "Bussiness",
         "Others",
       ],
       risk_category_type: [
@@ -413,6 +422,7 @@ export const Constants = {
         "Severe Risk",
       ],
       yes_no_maybe_type: ["Yes", "No", "Maybe"],
+      yes_no_type: ["Yes", "No"],
     },
   },
 } as const

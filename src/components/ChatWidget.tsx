@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +6,16 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { useRiskContext } from "@/hooks/useRiskContext";
+import {
+  useMentalHealthClassifier,
+  Prediction
+} from "@/hooks/useMentalHealthClassifier";
+//import { useLocalChatbot } from "@/hooks/useLocalChatbot";
+import { mapPredictionToRiskSentiment,getBlendedRuleResponse, getRuleBasedResponseWithConcerns } from "@/utils/riskSentimentMapper";
+import { getNextState, suggestCopingStrategy, DialogueContext, DialogueState } from "@/utils/therapeuticFlow";
+import { useUserSegment } from '@/hooks/UserSegmentContext';
+import { useMentalHealthData } from "@/hooks/useMentalHealthData";
+import { supabase } from "@/integrations/supabase/client";
 
 type Message = {
   from: "user" | "bot";
@@ -15,142 +23,104 @@ type Message = {
   isRiskUpdate?: boolean;
 };
 
-const welcomeBotMessage = "Hi! 👋 I'm your mental health assistant. How can I help you today?";
-
-const getRiskBasedResponse = (riskLevel: string, userMessage: string) => {
-  const responses = {
-    "Low Risk": [
-      "That's great to hear! It sounds like you're managing well. Keep up the healthy habits!",
-      "I'm glad you're feeling stable. Would you like some tips to maintain your well-being?",
-      "It's wonderful that you're in a good place mentally. How can I support you further?"
-    ],
-    "Moderate Risk": [
-      "I understand you might be experiencing some challenges. Let's talk about what's on your mind.",
-      "It's important to address stress early. What specific areas would you like to work on?",
-      "You're taking the right step by reaching out. How has your mood been lately?"
-    ],
-    "High Risk": [
-      "I can see you're going through a difficult time. Your mental health is important, and I'm here to help.",
-      "It takes courage to acknowledge when things are tough. Let's explore some coping strategies together.",
-      "I'm concerned about how you're feeling. Have you considered speaking with a mental health professional?"
-    ],
-    "Severe Risk": [
-      "I'm very concerned about your well-being. It's crucial that you reach out for professional support immediately.",
-      "Your safety is the top priority. Please consider contacting a crisis helpline or your healthcare provider.",
-      "You don't have to go through this alone. Immediate professional help is strongly recommended."
-    ]
-  };
-  
-  const riskResponses = responses[riskLevel as keyof typeof responses] || responses["Moderate Risk"];
-  return riskResponses[Math.floor(Math.random() * riskResponses.length)];
-};
-
-const getResourcesForRisk = (riskLevel: string) => {
-  const resources = {
-    "Low Risk": "Continue with self-care practices, regular exercise, and maintaining social connections.",
-    "Moderate Risk": "Consider stress management techniques, mindfulness practices, or talking to a counselor.",
-    "High Risk": "I recommend scheduling an appointment with a mental health professional for proper assessment and support.",
-    "Severe Risk": "Please contact a crisis helpline immediately: National Suicide Prevention Lifeline (988) or emergency services (911)."
-  };
-  
-  return resources[riskLevel as keyof typeof resources] || resources["Moderate Risk"];
-};
-
 export const ChatWidget: React.FC = () => {
-  const { 
-    currentRiskLevel, 
-    shouldShowRiskMessage, 
-    clearRiskMessage, 
-    lastAssessmentType,
-    previousRiskLevel,
-    riskTrend
-  } = useRiskContext();
+  const { predict, isModelLoaded } = useMentalHealthClassifier();
+  const { segment, loading: segmentLoading, error: segmentError } = useUserSegment();
+  
+  const { addDataPoint } = useMentalHealthData(segment?.communityName || '',
+    {
+      department: segment?.department || '',
+      jobRole: segment?.jobRole,
+    });
+
+  useEffect(() => {
+    if (isModelLoaded) {
+      predict("I'm feeling stressed")
+        .then(results => console.log(results))
+        .catch(err => console.error(err));
+    }
+  }, [isModelLoaded]);
+  //const { generateTherapeuticResponse, isReady: isLLMReady } = useLocalChatbot();
+
   const [messages, setMessages] = useState<Message[]>([
-    { from: "bot", content: welcomeBotMessage }
+    {
+      from: "bot",
+      content: "Hi, I'm here to listen — and to help, if you'd like. Your privacy is protected. What's on your mind today? 💙"
+    }
   ]);
   const [input, setInput] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [lastPredictions, setLastPredictions] = useState<Prediction[] | null>(null);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom on new messages
+  const [dialogueContext, setDialogueContext] = useState<DialogueContext>({
+    riskLevel: "Low",
+    sentiment: "Neutral",
+    currentState: "GREETING",
+    lastUserMessage: ""
+  });
+
+  // Auto-scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Generate assessment type display name
-  const getAssessmentTypeDisplay = (type: string | null) => {
-    switch (type) {
-      case 'daily': return 'Daily Check-in';
-      case 'weekly': return 'Weekly Review';
-      case 'full': return 'Full Assessment';
-      default: return 'Assessment';
-    }
-  };
-
-  // Generate trend message
-  const getTrendMessage = () => {
-    if (!previousRiskLevel || !riskTrend) return '';
-    
-    const trendEmojis = {
-      improved: '📈 Great news! Your risk level has improved',
-      declined: '📉 Your risk level has increased',
-      stable: '📊 Your risk level remains stable'
-    };
-    
-    const comparisonText = lastAssessmentType === 'daily' 
-      ? 'compared to yesterday'
-      : lastAssessmentType === 'weekly' 
-      ? 'compared to last week'
-      : 'compared to your previous assessment';
-    
-    return `${trendEmojis[riskTrend]} ${comparisonText} (was ${previousRiskLevel}).`;
-  };
-
-  // Show risk level message when assessment is completed
-  useEffect(() => {
-    if (shouldShowRiskMessage && currentRiskLevel) {
-      const assessmentType = getAssessmentTypeDisplay(lastAssessmentType);
-      const trendMessage = getTrendMessage();
-      
-      let content = `🎯 ${assessmentType} Complete! Your current risk level is: **${currentRiskLevel}**.`;
-      
-      if (trendMessage) {
-        content += ` ${trendMessage}`;
-      }
-      
-      content += ` ${getResourcesForRisk(currentRiskLevel)}`;
-
-      const riskMessage = {
-        from: "bot" as const,
-        content,
-        isRiskUpdate: true
-      };
-      setMessages(prev => [...prev, riskMessage]);
-      clearRiskMessage();
-    }
-  }, [shouldShowRiskMessage, currentRiskLevel, clearRiskMessage, lastAssessmentType, previousRiskLevel, riskTrend]);
-
-  // Enhanced bot reply with risk-based responses
-  const sendMessage = (e?: React.FormEvent) => {
+  const sendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!input.trim()) return;
-
+  
     const userMsg = { from: "user" as const, content: input.trim() };
     setMessages((msgs) => [...msgs, userMsg]);
-    const userInput = input.trim();
     setInput("");
-
-    // Risk-based bot response
-    setTimeout(() => {
-      let botResponse = "I'm here to help you. Can you tell me more about how you're feeling?";
-      
-      if (currentRiskLevel) {
-        botResponse = getRiskBasedResponse(currentRiskLevel, userInput);
-      } else if (userInput.toLowerCase().includes('stress') || userInput.toLowerCase().includes('anxious')) {
-        botResponse = "I hear that you're feeling stressed or anxious. These feelings are valid and I'm here to help you work through them.";
-      } else if (userInput.toLowerCase().includes('help') || userInput.toLowerCase().includes('support')) {
-        botResponse = "I'm glad you're reaching out for support. That's a positive step. What specific area would you like help with?";
+    setIsGenerating(true);
+  
+    try {
+      let newRisk: "Low" | "Moderate" | "High" | "Severe" = "Low";
+      let newSentiment: "Positive" | "Neutral" | "Negative" = "Neutral";
+      let predictions: Prediction[] = [];
+  
+      if (isModelLoaded) {
+        predictions = await predict(input.trim());
+        setLastPredictions(predictions);
+        const top = predictions[0];
+        
+        // Store predictions for mental health indicators chart
+        console.log('Sending predictions to mental health data:', predictions);
+        addDataPoint(predictions);
+        
+        const mapped = mapPredictionToRiskSentiment(top);
+        newRisk = mapped.riskLevel;
+        newSentiment = mapped.sentiment;
       }
-      
+  
+      const nextStage = getNextState(
+        { ...dialogueContext, riskLevel: newRisk, sentiment: newSentiment, lastUserMessage: input.trim() },
+        input.trim()
+      );
+  
+      let selectedStrategy = dialogueContext.selectedStrategy;
+      if (nextStage === "COPING_STRATEGY" && !selectedStrategy) {
+        selectedStrategy = suggestCopingStrategy(newRisk, newSentiment);
+      }
+  
+      const newContext: DialogueContext = {
+        riskLevel: newRisk,
+        sentiment: newSentiment,
+        currentState: nextStage,
+        selectedStrategy,
+        lastUserMessage: input.trim()
+      };
+  
+      setDialogueContext(newContext);
+  
+      // USE ONLY RULE-BASED RESPONSE — NO LLM
+      const botResponse = getRuleBasedResponseWithConcerns(
+        predictions[0].label,
+        predictions[0].probability,
+        input.trim() // <-- Pass the raw user message
+      );
+    
       setMessages(msgs => [
         ...msgs,
         {
@@ -158,58 +128,92 @@ export const ChatWidget: React.FC = () => {
           content: botResponse
         }
       ]);
-    }, 800);
+    } catch (err) {
+      console.error(err);
+      setMessages(msgs => [
+        ...msgs,
+        {
+          from: "bot",
+          content: "I'm here for you. Sometimes my mind needs a moment — want to try again?"
+        }
+      ]);
+    } finally {
+      setIsGenerating(false);
+    }
   };
-
+  // Fallback if LLM not ready — Enhanced to handle uncertainty
+  const getFallbackResponse = (predictions: Prediction[], input: string,) => {
+    const topPrediction = predictions[0];
+    const confidence = topPrediction.probability;
+  
+    if (confidence >= 0.8) {
+      return getRuleBasedResponse(topPrediction.label, confidence,);
+    }
+  
+    const top3 = predictions.slice(0, 3);
+    return getBlendedRuleResponse(top3, input);
+  };
+  
   return (
     <Card className="w-full max-w-md h-[500px] flex flex-col shadow-lg border-2 border-blue-100">
-      <CardHeader className="flex flex-row items-center gap-2 bg-blue-50 border-b py-3 px-4 flex-shrink-0">
+      <CardHeader className="flex flex-row items-center gap-2 bg-blue-50 border-b p-3">
         <MessageCircle className="text-blue-600" />
-        <CardTitle className="text-blue-900 text-lg">Counseling Assistant</CardTitle>
-        {currentRiskLevel && (
-          <Badge variant={currentRiskLevel.includes('High') || currentRiskLevel.includes('Severe') ? 'destructive' : 'secondary'} className="ml-auto text-xs">
-            {currentRiskLevel}
+        <CardTitle className="text-blue-900 text-lg">Compassionate Companion</CardTitle>
+        <div className="ml-auto flex items-center gap-2">
+          <Badge
+            variant={dialogueContext.riskLevel === "Severe" || dialogueContext.riskLevel === "High" ? "destructive" : "secondary"}
+            className="text-xs"
+          >
+            {dialogueContext.riskLevel}
           </Badge>
-        )}
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col flex-1 p-0 overflow-hidden">
-        <div className="flex-1 flex flex-col min-h-0">
-          <ScrollArea className="flex-1 px-4 py-2">
-            <div className="flex flex-col gap-3 pr-2">
+        <div className="flex-1 min-h-0">
+          <ScrollArea className="h-full">
+            <div className="flex flex-col gap-3 p-3">
               {messages.map((msg, i) => (
-                <div key={i} className={cn(
-                  "rounded-xl px-3 py-2 max-w-[85%] break-words",
-                  msg.from === "user"
-                    ? "bg-blue-100 self-end text-right text-gray-900"
-                    : msg.isRiskUpdate
-                    ? "bg-primary/10 border border-primary/20 self-start text-left text-primary font-medium"
-                    : "bg-gray-100 self-start text-left text-gray-600"
-                )}>
+                <div
+                  key={i}
+                  className={cn(
+                    "rounded-xl px-4 py-2.5 max-w-[85%] whitespace-pre-line leading-relaxed break-words",
+                    msg.from === "user"
+                      ? "bg-blue-100 self-end text-gray-900 ml-auto"
+                      : msg.isRiskUpdate
+                      ? "bg-primary/10 border border-primary/20 self-start text-primary font-medium"
+                      : "bg-gray-100 self-start text-gray-700"
+                  )}
+                >
                   {msg.content}
                 </div>
               ))}
+              {isGenerating && (
+                <div className="bg-gray-100 self-start text-gray-600 rounded-xl px-4 py-2.5 max-w-[85%]">
+                  <span className="animate-pulse">...</span>
+                </div>
+              )}
               <div ref={messagesEndRef} />
             </div>
           </ScrollArea>
         </div>
-        <div className="border-t bg-background p-3 flex-shrink-0">
+        <div className="p-3 border-t bg-background/50">
           <form
             className="flex gap-2"
             onSubmit={sendMessage}
             autoComplete="off"
           >
             <Input
-              placeholder="Type your message..."
+              placeholder="Share what's on your mind..."
               value={input}
               onChange={e => setInput(e.target.value)}
               className="rounded-full bg-white border flex-1"
+              disabled={isGenerating}
             />
             <Button
               type="submit"
-              disabled={!input.trim()}
+              disabled={!input.trim() || isGenerating}
               className="rounded-full px-6"
               variant="default"
-              aria-label="Send"
             >
               Send
             </Button>
@@ -217,7 +221,12 @@ export const ChatWidget: React.FC = () => {
         </div>
       </CardContent>
     </Card>
+    
   );
 };
 
 export default ChatWidget;
+
+function getRuleBasedResponse(label: string, confidence: number) {
+  throw new Error("Function not implemented.");
+}

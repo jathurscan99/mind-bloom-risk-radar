@@ -59,8 +59,8 @@ const DepartmentAnalyticsChart: React.FC<DepartmentAnalyticsChartProps> = ({ com
       // Get assessments for these users
       const userIds = profiles.map(p => p.id);
       const { data: assessments, error: assessmentsError } = await supabase
-        .from('assessments')
-        .select('user_id, predicted_risk_category, created_at')
+        .from('federated_sessions')
+        .select('user_id, risk_category, created_at')
         .in('user_id', userIds);
 
       if (assessmentsError) throw assessmentsError;
@@ -83,13 +83,13 @@ const DepartmentAnalyticsChart: React.FC<DepartmentAnalyticsChartProps> = ({ com
       });
 
       // Count assessments by department and risk level
-      assessments?.forEach(assessment => {
-        const profile = profiles.find(p => p.id === assessment.user_id);
+      assessments?.forEach(assessments => {
+        const profile = profiles.find(p => p.id === assessments.user_id);
         if (profile && profile.department) {
           const stats = departmentStats[profile.department];
           stats.total_assessments++;
           
-          switch (assessment.predicted_risk_category) {
+          switch (assessments.risk_category) {
             case 'Low Risk':
               stats.low_risk_count++;
               break;
@@ -149,6 +149,7 @@ const DepartmentAnalyticsChart: React.FC<DepartmentAnalyticsChartProps> = ({ com
       acc[dept].severe_risk_count += item.severe_risk_count || 0;
       
       return acc;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }, {} as Record<string, any>);
 
     return Object.values(departmentTotals);

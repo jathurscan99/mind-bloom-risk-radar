@@ -1,0 +1,534 @@
+{
+  "assessment_type": "FULL_ASSESSMENT",
+  "assessment_config": {
+    "name": "Complete Mental Health Assessment",
+    "frequency": "Monthly/As needed",
+    "target_features": 20,
+    "description": "Full comprehensive mental health evaluation"
+  },
+  "version": "1.0",
+  "created_timestamp": "2025-09-02T17:38:17.207433",
+  "feature_names": [
+    "Mood_Swings",
+    "Coping_Struggles",
+    "behavioral_change_score",
+    "social_isolation_score",
+    "emotional_instability_score",
+    "mental_health_awareness_score",
+    "stress_isolation_interaction",
+    "crisis_risk_score",
+    "resilience_score",
+    "Days_Indoors_31-60 days",
+    "Growing_Stress_No",
+    "Growing_Stress_Yes",
+    "Work_Interest_No",
+    "Work_Interest_Yes",
+    "Social_Weakness_No",
+    "Social_Weakness_Yes",
+    "Changes_Habits_No",
+    "Changes_Habits_Yes",
+    "Mental_Health_History_No",
+    "Mental_Health_History_Yes"
+  ],
+  "categorical_cols": [
+    "Days_Indoors",
+    "mental_health_interview",
+    "care_options",
+    "Gender",
+    "Occupation",
+    "Growing_Stress",
+    "Work_Interest",
+    "Social_Weakness",
+    "Changes_Habits",
+    "Mental_Health_History"
+  ],
+  "feature_encodings": {
+    "Gender": {
+      "Male": 0,
+      "Female": 1
+    },
+    "Age": {},
+    "Occupation": {
+      "Student": 0,
+      "Corporate": 1,
+      "Business": 2,
+      "Housewife": 3,
+      "Others": 4
+    },
+    "Days_Indoors": {
+      "Go out Every day": 0,
+      "1-14 days": 1,
+      "15-30 days": 2,
+      "31-60 days": 3,
+      "More than 2 months": 4
+    },
+    "Mood_Swings": {
+      "Low": 0,
+      "Medium": 1,
+      "High": 2
+    },
+    "Growing_Stress": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Coping_Struggles": {
+      "No": 0,
+      "Yes": 1
+    },
+    "Work_Interest": {
+      "Yes": 0,
+      "Maybe": 1,
+      "No": 2
+    },
+    "Social_Weakness": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Changes_Habits": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Mental_Health_History": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "mental_health_interview": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "family_history": {
+      "No": 0,
+      "Yes": 1
+    },
+    "treatment": {
+      "No": 0,
+      "Yes": 1
+    },
+    "self_employed": {
+      "No": 0,
+      "Yes": 1
+    },
+    "care_options": {
+      "no": 0,
+      "not sure": 0.5,
+      "yes": 1
+    },
+    "risk_category": {
+      "Minimal Risk": 0,
+      "Low Risk": 1,
+      "Moderate Risk": 2,
+      "High Risk": 3
+    },
+    "yes_no_maybe": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "yes_no": {
+      "No": 0,
+      "Yes": 1
+    },
+    "binary": {
+      "no": 0,
+      "yes": 1
+    },
+    "three_level": {
+      "no": 0,
+      "maybe": 1,
+      "yes": 2
+    }
+  },
+  "label_encoder_classes": [
+    "High Risk",
+    "Low Risk",
+    "Minimal Risk",
+    "Moderate Risk"
+  ],
+  "num_classes": 4,
+  "needs_padding": true,
+  "target_padding_size": 20,
+  "padding_value": 0,
+  "pipeline_info": {
+    "pipeline_type": "Pipeline",
+    "steps": [
+      {
+        "name": "columntransformer",
+        "type": "ColumnTransformer",
+        "transformers": {
+          "numeric": {
+            "type": "Pipeline",
+            "steps": {
+              "imputer": {
+                "type": "SimpleImputer"
+              },
+              "scaler": {
+                "type": "StandardScaler",
+                "scale": [
+                  0.8078845714347109,
+                  0.49924331533577254,
+                  0.48878920629978867,
+                  0.4999970925732035,
+                  0.30299884807851,
+                  0.2829376928554018,
+                  0.26826067299787704,
+                  0.2498792654209528,
+                  0.23770153997860474,
+                  0.4261174610761547,
+                  0.260881655748934,
+                  0.1958683049817372,
+                  0.38524753494587427
+                ],
+                "mean": [
+                  0.9684002006018054,
+                  0.4725025075225677,
+                  0.39471414242728187,
+                  0.5017051153460381,
+                  0.10226680040120362,
+                  0.536697592778335,
+                  0.44900159406791806,
+                  0.4895344366432631,
+                  0.297820962888666,
+                  0.4610682046138415,
+                  0.23513246883507666,
+                  0.2581807923771314,
+                  0.24210882647943832
+                ],
+                "var": [
+                  0.6526774807622465,
+                  0.24924388790745364,
+                  0.23891488819517737,
+                  0.24999709258165667,
+                  0.09180830193690398,
+                  0.08005373803833771,
+                  0.0719637886772739,
+                  0.06243964728731497,
+                  0.056502022108200226,
+                  0.18157609063398825,
+                  0.06805923830630531,
+                  0.038364392896418825,
+                  0.1484156631818726
+                ]
+              }
+            }
+          },
+          "categorical": {
+            "type": "Pipeline",
+            "steps": {
+              "imputer": {
+                "type": "SimpleImputer"
+              },
+              "onehot": {
+                "type": "OneHotEncoder",
+                "categories": [
+                  [
+                    "1-14 days",
+                    "15-30 days",
+                    "31-60 days",
+                    "Go out Every day",
+                    "More than 2 months"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "No",
+                    "Not sure",
+                    "Yes"
+                  ],
+                  [
+                    "Female",
+                    "Male"
+                  ],
+                  [
+                    "Business",
+                    "Corporate",
+                    "Housewife",
+                    "Others",
+                    "Student"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ]
+                ],
+                "drop_idx": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "feature_selection",
+        "type": "SelectKBest",
+        "scores": [
+          15365.881122478795,
+          21530.80410378216,
+          2.2575710461555203,
+          2.589087778101491,
+          0.11339336736558775,
+          5786.328020257477,
+          3230.326787736251,
+          115071.39042477057,
+          2344.3519202416214,
+          7.561224042521533,
+          12582.83245962947,
+          77161.27890492124,
+          6058.304484415961,
+          297.8449266023114,
+          796.5213931088118,
+          252.45206991267838,
+          153.70470731562503,
+          471.5925792741622,
+          200.91714411710424,
+          4.501348773767345,
+          2.427140696382768,
+          148.06247754732274,
+          311.11544882730556,
+          412.8753457697551,
+          282.3702453251942,
+          647.3953964395811,
+          9539.548558233299,
+          12879.189057963116,
+          2302.7116030950233,
+          1583.9283861909284,
+          4054.6281268012794,
+          2864.0023092431734,
+          2998.0007725516302,
+          1926.3476397102254,
+          898.1754615978435,
+          2178.8068176516426
+        ],
+        "selected_features_mask": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "selected_features_count": 20,
+        "k": 20
+      }
+    ],
+    "transformers": {},
+    "feature_flow": {},
+    "step_names": [
+      "columntransformer",
+      "feature_selection"
+    ]
+  },
+  "original_metadata": {
+    "assessment_type": "FULL_ASSESSMENT",
+    "assessment_config": {
+      "name": "Full Assessment",
+      "frequency": "monthly",
+      "core_features": [
+        "Mood_Swings",
+        "Growing_Stress",
+        "Coping_Struggles",
+        "Work_Interest",
+        "Social_Weakness",
+        "Days_Indoors",
+        "Changes_Habits",
+        "Mental_Health_History",
+        "family_history",
+        "treatment",
+        "mental_health_interview",
+        "care_options",
+        "self_employed"
+      ],
+      "description": "Comprehensive assessment including background and support systems"
+    },
+    "label_encoder_classes_": [
+      "High Risk",
+      "Low Risk",
+      "Minimal Risk",
+      "Moderate Risk"
+    ],
+    "num_classes": 4,
+    "feature_names": [
+      "Mood_Swings",
+      "Coping_Struggles",
+      "behavioral_change_score",
+      "social_isolation_score",
+      "emotional_instability_score",
+      "mental_health_awareness_score",
+      "stress_isolation_interaction",
+      "crisis_risk_score",
+      "resilience_score",
+      "Days_Indoors_31-60 days",
+      "Growing_Stress_No",
+      "Growing_Stress_Yes",
+      "Work_Interest_No",
+      "Work_Interest_Yes",
+      "Social_Weakness_No",
+      "Social_Weakness_Yes",
+      "Changes_Habits_No",
+      "Changes_Habits_Yes",
+      "Mental_Health_History_No",
+      "Mental_Health_History_Yes"
+    ],
+    "categorical_cols": [
+      "Days_Indoors",
+      "mental_health_interview",
+      "care_options",
+      "Gender",
+      "Occupation",
+      "Growing_Stress",
+      "Work_Interest",
+      "Social_Weakness",
+      "Changes_Habits",
+      "Mental_Health_History"
+    ],
+    "save_timestamp": "2025-09-02T17:38:17.207433",
+    "preprocessor_steps": [
+      "columntransformer",
+      "feature_selection",
+      "feature_padder"
+    ],
+    "data_shape": {
+      "train_shape": [
+        199400,
+        23
+      ],
+      "test_shape": [
+        85458,
+        23
+      ]
+    },
+    "version": "1.0",
+    "needs_padding": true,
+    "target_padding_size": 20,
+    "save_method": "without_feature_padder"
+  },
+  "conversion_info": {
+    "converted_from": "pickle/joblib",
+    "conversion_method": "MentalHealthPreprocessorConverter",
+    "supports_web_integration": true,
+    "preprocessing_steps": [
+      "feature_encoding",
+      "scaling",
+      "feature_selection",
+      "padding"
+    ]
+  },
+  "scaler_config": {
+    "numeric": {
+      "type": "StandardScaler",
+      "scale": [
+        0.8078845714347109,
+        0.49924331533577254,
+        0.48878920629978867,
+        0.4999970925732035,
+        0.30299884807851,
+        0.2829376928554018,
+        0.26826067299787704,
+        0.2498792654209528,
+        0.23770153997860474,
+        0.4261174610761547,
+        0.260881655748934,
+        0.1958683049817372,
+        0.38524753494587427
+      ],
+      "mean": [
+        0.9684002006018054,
+        0.4725025075225677,
+        0.39471414242728187,
+        0.5017051153460381,
+        0.10226680040120362,
+        0.536697592778335,
+        0.44900159406791806,
+        0.4895344366432631,
+        0.297820962888666,
+        0.4610682046138415,
+        0.23513246883507666,
+        0.2581807923771314,
+        0.24210882647943832
+      ],
+      "var": [
+        0.6526774807622465,
+        0.24924388790745364,
+        0.23891488819517737,
+        0.24999709258165667,
+        0.09180830193690398,
+        0.08005373803833771,
+        0.0719637886772739,
+        0.06243964728731497,
+        0.056502022108200226,
+        0.18157609063398825,
+        0.06805923830630531,
+        0.038364392896418825,
+        0.1484156631818726
+      ]
+    }
+  }
+}

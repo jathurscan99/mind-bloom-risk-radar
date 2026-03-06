@@ -42,10 +42,9 @@ const questions = [
       {
         key: 'coping_struggles' as keyof WeeklyData,
         title: 'Have you struggled with coping this week?',
-        type: 'yes_no_maybe',
+        type: 'yes_no',
         options: [
           { value: 'No', label: 'No' },
-          { value: 'Maybe', label: 'Maybe' },
           { value: 'Yes', label: 'Yes' }
         ]
       }
@@ -104,15 +103,7 @@ const questions = [
 export const WeeklyAssessment: React.FC<WeeklyAssessmentProps> = ({ onComplete, onBack }) => {
   const [currentSection, setCurrentSection] = useState(0);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [formData, setFormData] = useState<WeeklyData>({
-    mood_swings: 'Low',
-    growing_stress: 'No',
-    coping_struggles: 'No',
-    work_interest: 'Yes',
-    social_weakness: 'No',
-    days_indoors: 'Go out Every day',
-    changes_habits: 'No'
-  });
+  const [formData, setFormData] = useState<Partial<WeeklyData>>({});
 
   const totalQuestions = questions.reduce((sum, section) => sum + section.questions.length, 0);
   const currentOverallIndex = questions.slice(0, currentSection).reduce((sum, section) => sum + section.questions.length, 0) + currentQuestionIndex;
@@ -132,7 +123,7 @@ export const WeeklyAssessment: React.FC<WeeklyAssessmentProps> = ({ onComplete, 
       setCurrentSection(currentSection + 1);
       setCurrentQuestionIndex(0);
     } else {
-      onComplete(formData);
+      onComplete(formData as WeeklyData);
     }
   };
 
@@ -152,7 +143,7 @@ export const WeeklyAssessment: React.FC<WeeklyAssessmentProps> = ({ onComplete, 
       return (
         <Select 
           value={formData[currentQuestion.key] as string}
-          onValueChange={(value) => updateFormData(currentQuestion.key, value as any)}
+          onValueChange={(value) => updateFormData(currentQuestion.key, value )}
         >
           <SelectTrigger>
             <SelectValue placeholder="Select an option" />
@@ -171,7 +162,7 @@ export const WeeklyAssessment: React.FC<WeeklyAssessmentProps> = ({ onComplete, 
     return (
       <RadioGroup 
         value={formData[currentQuestion.key] as string}
-        onValueChange={(value) => updateFormData(currentQuestion.key, value as any)}
+        onValueChange={(value) => updateFormData(currentQuestion.key, value )}
         className="space-y-3"
       >
         {currentQuestion.options.map((option) => (

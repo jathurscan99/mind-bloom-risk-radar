@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,7 +32,7 @@ const CommunityLeaderDashboard: React.FC<CommunityLeaderDashboardProps> = ({
       loadCommunityData();
       loadUserRiskData();
     }
-  }, [user, profile]);
+  }, []);
 
   const loadCommunityData = async () => {
     try {

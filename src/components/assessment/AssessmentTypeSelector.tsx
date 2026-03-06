@@ -8,11 +8,13 @@ import { ASSESSMENT_TYPES, type AssessmentType } from '@/types/assessment';
 interface AssessmentTypeSelectorProps {
   onSelectType: (type: AssessmentType) => void;
   lastAssessment?: { type: AssessmentType; date: string } | null;
+  disabled?: boolean;
 }
 
 export const AssessmentTypeSelector: React.FC<AssessmentTypeSelectorProps> = ({
   onSelectType,
   lastAssessment
+
 }) => {
   const getIcon = (type: AssessmentType) => {
     switch (type) {
@@ -67,7 +69,7 @@ export const AssessmentTypeSelector: React.FC<AssessmentTypeSelectorProps> = ({
                     <CardTitle className="text-lg">{assessmentType.title}</CardTitle>
                   </div>
                   {isRecommended && (
-                    <Badge variant="default">Recommended</Badge>
+                    <Badge>Recommended</Badge>
                   )}
                 </div>
                 <CardDescription>{assessmentType.description}</CardDescription>
@@ -96,14 +98,13 @@ export const AssessmentTypeSelector: React.FC<AssessmentTypeSelectorProps> = ({
                     {assessmentType.frequency}
                   </p>
                   {recommendation && (
-                    <Badge variant="outline" className="mb-3">
+                    <Badge className="mb-3">
                       {recommendation}
                     </Badge>
                   )}
                   <Button 
                     onClick={() => onSelectType(assessmentType.id)}
-                    className="w-full"
-                    variant={isRecommended ? "default" : "outline"}
+                    className={`w-full ${isRecommended ? "btn-default" : "btn-outline"}`}
                   >
                     Start {assessmentType.title}
                   </Button>

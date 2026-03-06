@@ -12,25 +12,25 @@ export interface AssessmentTypeInfo {
 }
 
 export type BaselineData = {
-  mental_health_history: Database['public']['Enums']['yes_no_maybe_type'];
-  family_history: Database['public']['Enums']['yes_no_maybe_type'];
+  Mental_Health_History: Database['public']['Enums']['yes_no_maybe_type'];
+  family_history: Database['public']['Enums']['yes_no_type'];
   mental_health_interview: Database['public']['Enums']['yes_no_maybe_type'];
   care_options: Database['public']['Enums']['yes_no_maybe_type'];
-  treatment: Database['public']['Enums']['yes_no_maybe_type'];
-  self_employed: Database['public']['Enums']['yes_no_maybe_type'];
+  treatment: Database['public']['Enums']['yes_no_type'];
+  self_employed: Database['public']['Enums']['yes_no_type'];
 };
 
 export type DailyData = {
-  mood_swings: Database['public']['Enums']['mood_level_type'];
-  growing_stress: Database['public']['Enums']['yes_no_maybe_type'];
-  coping_struggles: Database['public']['Enums']['yes_no_maybe_type'];
-  work_interest: Database['public']['Enums']['yes_no_maybe_type'];
-  social_weakness: Database['public']['Enums']['yes_no_maybe_type'];
+  Mood_Swings: Database['public']['Enums']['mood_map'];
+  Growing_Stress: Database['public']['Enums']['yes_no_maybe_type'];
+  Coping_Struggles: Database['public']['Enums']['yes_no_type'];
+  Work_Interest: Database['public']['Enums']['yes_no_maybe_type'];
+  Social_Weakness: Database['public']['Enums']['yes_no_maybe_type'];
 };
 
 export type WeeklyData = DailyData & {
-  days_indoors: Database['public']['Enums']['days_indoors_type'];
-  changes_habits: Database['public']['Enums']['yes_no_maybe_type'];
+  Days_Indoors: Database['public']['Enums']['days_indoors_type'];
+  Changes_Habits: Database['public']['Enums']['yes_no_maybe_type'];
 };
 
 export type FullAssessmentData = WeeklyData & BaselineData;

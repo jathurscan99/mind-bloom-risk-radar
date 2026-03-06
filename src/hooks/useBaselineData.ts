@@ -12,11 +12,10 @@ export const useBaselineData = (userId: string | undefined) => {
 
     const fetchBaselineData = async () => {
       try {
-        // Get the most recent full assessment
+
         const { data, error } = await supabase
-          .from('assessments')
-          .select('mental_health_history, family_history, mental_health_interview, care_options, treatment, self_employed')
-          .eq('user_id', userId)
+          .from('federated_sessions')
+          .select('id, created_at, risk_category, model_used, confidence_level')
           .order('created_at', { ascending: false })
           .limit(1);
 
@@ -26,7 +25,10 @@ export const useBaselineData = (userId: string | undefined) => {
         }
 
         if (data && data.length > 0) {
-          setBaselineData(data[0] as BaselineData);
+          const localBaseline = localStorage.getItem('baselineData');
+          if (localBaseline) {
+            setBaselineData(JSON.parse(localBaseline) as BaselineData);
+          }
         }
       } catch (error) {
         console.error('Error fetching baseline data:', error);
@@ -35,16 +37,17 @@ export const useBaselineData = (userId: string | undefined) => {
       }
     };
 
+
     fetchBaselineData();
   }, [userId]);
 
   const getDefaultBaselineData = (): BaselineData => ({
-    mental_health_history: 'No' as Database['public']['Enums']['yes_no_maybe_type'],
-    family_history: 'No' as Database['public']['Enums']['yes_no_maybe_type'],
+    Mental_Health_History: 'No' as Database['public']['Enums']['yes_no_maybe_type'],
+    family_history: 'No' as Database['public']['Enums']['yes_no_type'],
     mental_health_interview: 'No' as Database['public']['Enums']['yes_no_maybe_type'],
     care_options: 'Yes' as Database['public']['Enums']['yes_no_maybe_type'],
-    treatment: 'No' as Database['public']['Enums']['yes_no_maybe_type'],
-    self_employed: 'No' as Database['public']['Enums']['yes_no_maybe_type']
+    treatment: 'No' as Database['public']['Enums']['yes_no_type'],
+    self_employed: 'No' as Database['public']['Enums']['yes_no_type']
   });
 
   return {

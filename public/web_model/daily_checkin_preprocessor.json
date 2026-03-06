@@ -1,0 +1,355 @@
+{
+  "assessment_type": "DAILY_CHECKIN",
+  "assessment_config": {
+    "name": "Daily Mental Health Check-in",
+    "frequency": "Daily",
+    "target_features": 8,
+    "description": "Quick daily assessment for mood and stress tracking"
+  },
+  "version": "1.0",
+  "created_timestamp": "2025-09-02T17:25:59.698300",
+  "feature_names": [
+    "Mood_Swings",
+    "coping_struggles",
+    "emotional_instability_score",
+    "Growing_Stress_No",
+    "Growing_Stress_Yes",
+    "Work_Interest_No",
+    "Social_Weakness_No",
+    "Social_Weakness_Yes"
+  ],
+  "categorical_cols": [
+    "Gender",
+    "Occupation",
+    "Growing_Stress",
+    "Work_Interest",
+    "Social_Weakness"
+  ],
+  "feature_encodings": {
+    "Gender": {
+      "Male": 0,
+      "Female": 1
+    },
+    "Occupation": {
+      "Student": 0,
+      "Corporate": 1,
+      "Business": 2,
+      "Housewife": 3,
+      "Others": 4
+    },
+    "Days_Indoors": {
+      "Go out Every day": 0,
+      "1-14 days": 1,
+      "15-30 days": 2,
+      "31-60 days": 3,
+      "More than 2 months": 4
+    },
+    "Mood_Swings": {
+      "Low": 0,
+      "Medium": 1,
+      "High": 2
+    },
+    "Growing_Stress": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Coping_Struggles": {
+      "No": 0,
+      "Yes": 1
+    },
+    "Work_Interest": {
+      "Yes": 0,
+      "Maybe": 1,
+      "No": 2
+    },
+    "Social_Weakness": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Changes_Habits": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "Mental_Health_History": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "mental_health_interview": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "family_history": {
+      "No": 0,
+      "Yes": 1
+    },
+    "treatment": {
+      "No": 0,
+      "Yes": 1
+    },
+    "self_employed": {
+      "No": 0,
+      "Yes": 1
+    },
+    "care_options": {
+      "no": 0,
+      "not sure": 0.5,
+      "yes": 1
+    },
+    "risk_category": {
+      "Minimal Risk": 0,
+      "Low Risk": 1,
+      "Moderate Risk": 2,
+      "High Risk": 3
+    },
+    "yes_no_maybe": {
+      "No": 0,
+      "Maybe": 1,
+      "Yes": 2
+    },
+    "yes_no": {
+      "No": 0,
+      "Yes": 1
+    },
+    "binary": {
+      "no": 0,
+      "yes": 1
+    },
+    "three_level": {
+      "no": 0,
+      "maybe": 1,
+      "yes": 2
+    }
+  },
+  "label_encoder_classes": [
+    "High Risk",
+    "Low Risk",
+    "Minimal Risk",
+    "Moderate Risk"
+  ],
+  "num_classes": 4,
+  "needs_padding": true,
+  "target_padding_size": 20,
+  "padding_value": 0,
+  "pipeline_info": {
+    "pipeline_type": "Pipeline",
+    "steps": [
+      {
+        "name": "columntransformer",
+        "type": "ColumnTransformer",
+        "transformers": {
+          "numeric": {
+            "type": "Pipeline",
+            "steps": {
+              "imputer": {
+                "type": "SimpleImputer"
+              },
+              "scaler": {
+                "type": "StandardScaler",
+                "scale": [
+                  0.8080318773565264,
+                  0.49923778082247255,
+                  0.24989150801201135
+                ],
+                "mean": [
+                  0.9681995987963892,
+                  0.4724022066198596,
+                  0.4894675693747911
+                ],
+                "var": [
+                  0.6529155148243124,
+                  0.24923836180054712,
+                  0.062445765776517136
+                ]
+              }
+            }
+          },
+          "categorical": {
+            "type": "Pipeline",
+            "steps": {
+              "imputer": {
+                "type": "SimpleImputer"
+              },
+              "onehot": {
+                "type": "OneHotEncoder",
+                "categories": [
+                  [
+                    "Female",
+                    "Male"
+                  ],
+                  [
+                    "Business",
+                    "Corporate",
+                    "Housewife",
+                    "Others",
+                    "Student"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "Maybe",
+                    "No",
+                    "Yes"
+                  ]
+                ],
+                "drop_idx": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "feature_selection",
+        "type": "SelectKBest",
+        "scores": [
+          23219.042312409238,
+          32968.29916804073,
+          233173.14811109187,
+          418.32452882540184,
+          426.1310127387399,
+          445.4700041948912,
+          794.7968116340838,
+          1354.6666965952227,
+          8101.943772476022,
+          12544.098094277635,
+          1814.1407400324083,
+          1423.6354413826612,
+          2101.815681437291,
+          1484.2453391906547
+        ],
+        "selected_features_mask": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "selected_features_count": 8,
+        "k": 8
+      }
+    ],
+    "transformers": {},
+    "feature_flow": {},
+    "step_names": [
+      "columntransformer",
+      "feature_selection"
+    ]
+  },
+  "original_metadata": {
+    "assessment_type": "DAILY_CHECKIN",
+    "assessment_config": {
+      "name": "Daily Check-in",
+      "frequency": "daily",
+      "core_features": [
+        "Mood_Swings",
+        "Growing_Stress",
+        "Coping_Struggles",
+        "Work_Interest",
+        "Social_Weakness"
+      ],
+      "description": "Quick daily monitoring of current mental state"
+    },
+    "label_encoder_classes_": [
+      "High Risk",
+      "Low Risk",
+      "Minimal Risk",
+      "Moderate Risk"
+    ],
+    "num_classes": 4,
+    "feature_names": [
+      "Mood_Swings",
+      "Coping_Struggles",
+      "emotional_instability_score",
+      "Growing_Stress_No",
+      "Growing_Stress_Yes",
+      "Work_Interest_No",
+      "Social_Weakness_No",
+      "Social_Weakness_Yes"
+    ],
+    "categorical_cols": [
+      "Gender",
+      "Occupation",
+      "Growing_Stress",
+      "Work_Interest",
+      "Social_Weakness"
+    ],
+    "save_timestamp": "2025-09-02T17:25:59.698300",
+    "preprocessor_steps": [
+      "columntransformer",
+      "feature_selection",
+      "feature_padder"
+    ],
+    "data_shape": {
+      "train_shape": [
+        199400,
+        8
+      ],
+      "test_shape": [
+        85458,
+        8
+      ]
+    },
+    "version": "1.0",
+    "needs_padding": true,
+    "target_padding_size": 20,
+    "save_method": "without_feature_padder"
+  },
+  "conversion_info": {
+    "converted_from": "pickle/joblib",
+    "conversion_method": "MentalHealthPreprocessorConverter",
+    "supports_web_integration": true,
+    "preprocessing_steps": [
+      "feature_encoding",
+      "scaling",
+      "feature_selection",
+      "padding"
+    ]
+  },
+  "scaler_config": {
+    "numeric": {
+      "type": "StandardScaler",
+      "scale": [
+        0.8080318773565264,
+        0.49923778082247255,
+        0.24989150801201135
+      ],
+      "mean": [
+        0.9681995987963892,
+        0.4724022066198596,
+        0.4894675693747911
+      ],
+      "var": [
+        0.6529155148243124,
+        0.24923836180054712,
+        0.062445765776517136
+      ]
+    }
+  }
+}
